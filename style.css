@@ -125,3 +125,40 @@ kbd{font:900 14px/24px Zen,sans-serif;background:var(--lift);border-radius:3px;p
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .note a { color: inherit; text-decoration: underline; }
+
+/* サイトの最初の画面：大きな紹介と、札の並び */
+.hero{position:relative;display:block;border-radius:8px;overflow:hidden;background:#000}
+.hero>img{width:100%;aspect-ratio:21/10;object-fit:cover}
+.hero>div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:10px;padding:40px 44px;background:linear-gradient(90deg,#0e0f10e6 0,#0e0f1099 38%,#0e0f1000 68%)}
+.hero h1{font:400 44px/1.2 Dela;color:var(--mark)}
+.hero p{max-width:26em}
+.hero .btn{background:var(--mark);color:var(--ink);font-weight:900;padding:11px 30px;border-radius:4px;margin-top:10px}
+.hero:hover .btn{filter:brightness(1.12)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:28px;margin-top:24px}
+.tile{display:flex;flex-direction:column;border-radius:6px}
+.tile img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;margin-bottom:12px;transition:filter .12s}
+.tile.wide img{aspect-ratio:16/9}
+.tile:hover img{filter:brightness(1.12)}
+.tile b{font-weight:900;font-size:18px;line-height:1.45}
+.tile span{color:var(--soft);font-size:14px}
+.back{display:inline-block;color:var(--soft);font-size:14px;margin-bottom:16px}
+.back:hover{color:var(--text)}
+.buy .go:not(.load){flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
+.say a{text-decoration:underline;text-underline-offset:3px}
+
+/* ランチャー：左に「ストア」「ライブラリ」 */
+.app{display:grid;grid-template-columns:216px minmax(0,1fr);grid-template-rows:1fr auto}
+.app header{grid-row:1/3;height:100vh;top:0;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:14px;padding:12px;border:0;background:#131416}
+.app .brand{flex-direction:column;gap:0;padding:12px 14px;font-size:14px}
+.app nav{flex-direction:column}
+.app nav a{padding:11px 14px;border:0;border-radius:5px}
+.app nav a.on{background:var(--lift)}
+.app main{padding:32px 36px 60px;margin:0}
+.app footer{padding:16px 36px}
+.app .row{grid-template-columns:240px minmax(0,1fr) 300px}
+@media(max-width:900px){
+  .cards{grid-template-columns:minmax(0,1fr)}.hero>img{aspect-ratio:4/5}.hero>div{padding:24px 20px;background:linear-gradient(0deg,#0e0f10f2 25%,#0e0f1000 75%)}.hero h1{font-size:32px}
+  .app{grid-template-columns:150px minmax(0,1fr)}.app header{padding:8px}.app nav a{padding:10px}.app main{padding:20px}.app .row{grid-template-columns:minmax(0,1fr)}
+}
+.buy .go .t,.row .go .t{flex-direction:column;align-items:flex-start;gap:2px}
