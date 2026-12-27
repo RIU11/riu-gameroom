@@ -1,0 +1,126 @@
+/* 部屋そのものは白と黒だけ。色はゲームごとの1色（--mark）だけが付く */
+@font-face{font-family:Dela;src:url(fonts/DelaGothicOne-Regular.ttf);font-display:swap}
+@font-face{font-family:Zen;src:url(fonts/ZenKakuGothicNew-Bold.ttf);font-weight:500;font-display:swap}
+@font-face{font-family:Zen;src:url(fonts/ZenKakuGothicNew-Black.ttf);font-weight:900;font-display:swap}
+:root{--bg:#1b1c1e;--panel:#25272a;--lift:#313438;--line:#3b3e43;--text:#f3f1ec;--soft:#b3b1aa;--mark:#f3f1ec;--ink:#141416;--warn:#ff8a4c}
+*{box-sizing:border-box;margin:0}
+html{scrollbar-color:var(--line) var(--bg)}
+body{background:var(--bg);color:var(--text);font:500 16px/1.75 Zen,"Yu Gothic UI",sans-serif;min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--mark);outline-offset:3px}
+img{display:block;max-width:100%;height:auto}
+h1,h2,h3{font-weight:900;line-height:1.35;text-wrap:balance}
+h2{font-size:24px;margin-bottom:18px}
+time,.num{font-variant-numeric:tabular-nums}
+
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:44px;padding:0 max(24px,calc((100vw - 1240px)/2))}
+.brand{display:flex;align-items:baseline;gap:4px;padding:16px 0;font-weight:900;font-size:17px;white-space:nowrap}
+.brand b{font:400 27px/1 Dela}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{padding:20px 16px 17px;border-bottom:3px solid transparent;color:var(--soft);white-space:nowrap}
+nav a:hover{color:var(--text)}
+nav a.on{color:var(--text);border-color:var(--text);font-weight:900}
+nav i{font-style:normal;background:var(--text);color:var(--ink);font-weight:900;font-size:12px;line-height:18px;min-width:18px;padding:0 5px;border-radius:9px;display:inline-block;text-align:center;margin-left:7px}
+nav i[hidden]{display:none}
+main{flex:1;width:100%;max-width:1288px;margin:0 auto;padding:36px 24px 80px}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px;padding:22px max(24px,calc((100vw - 1240px)/2));display:flex;justify-content:space-between}
+
+/* ゲームの札：絵のすぐ下が、いつもボタン */
+.feature{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);background:var(--panel);border-radius:6px;overflow:hidden}
+.card>a img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.feature .side{padding:30px 32px;display:flex;flex-direction:column;gap:18px}
+.side h1{font-size:30px}
+.kind{color:var(--soft)}
+.stage{display:inline-block;border:1px solid var(--soft);border-radius:3px;padding:0 9px;font-size:13px;line-height:24px}
+.more{font-weight:900;border-bottom:2px solid var(--mark);align-self:flex-start}
+.more:hover{color:var(--mark)}
+.side .last{border-top:1px solid var(--line);padding-top:16px;margin-top:auto}
+.last p{color:var(--soft);font-size:14px}
+
+.act{display:flex;align-items:stretch;gap:0;min-height:76px;background:var(--lift)}
+.go{position:relative;overflow:hidden;flex:1;background:var(--mark);color:var(--ink);font-weight:900;font-size:23px;padding:12px 26px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:16px;transition:filter .12s}
+.go:hover{filter:brightness(1.12)}
+.go:active{filter:brightness(.92)}
+.go small{font-size:14px;font-weight:500;white-space:nowrap}
+.go svg{width:26px;height:26px;flex:none}
+.go .l{display:flex;align-items:center;gap:14px;white-space:nowrap}
+.go[disabled]{cursor:default;background:var(--line);color:var(--text);filter:none}
+.go .bar{position:absolute;left:0;right:0;bottom:0;height:9px;background:var(--mark);transform-origin:left;transition:transform .35s linear}
+.go .t{position:relative;display:flex;justify-content:space-between;width:100%;align-items:center}
+.sub{padding:0 18px;color:var(--soft);font-size:14px}
+.sub:hover{color:var(--text);background:var(--line)}
+.say{background:var(--panel);color:var(--soft);font-size:14px;padding:10px 26px}
+.say.bad{color:var(--warn)}
+.say button{text-decoration:underline;text-underline-offset:3px}
+
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:56px}
+.cols h2{grid-column:1/-1;margin:0}
+.cols h3{font-size:17px;padding-bottom:10px;border-bottom:3px solid var(--line)}
+.cols .now h3{border-color:var(--mark)}
+.cols li{padding:11px 0;border-bottom:1px solid var(--line);list-style:none}
+.cols ul{padding:0}
+.cols .next li{color:var(--soft)}
+.block{margin-top:60px}
+
+/* ゲームのページ */
+.top{display:flex;align-items:center;gap:18px;margin-bottom:22px}
+.top img{width:60px;height:60px}
+.top h1{font-size:34px;line-height:1.2}
+.detail{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:28px;align-items:start}
+.big{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;background:#000}
+.cap{color:var(--soft);font-size:14px;padding:8px 2px}
+.strip{display:grid;grid-template-columns:repeat(8,1fr);gap:7px}
+.strip button{padding:0;border-radius:3px;overflow:hidden;opacity:.55;border:2px solid transparent}
+.strip button:hover{opacity:1}
+.strip .on{opacity:1;border-color:var(--mark)}
+.strip img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.buy{background:var(--panel);border-radius:6px;overflow:hidden;position:sticky;top:88px}
+.buy .in{padding:22px 24px}
+.buy dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;font-size:14px;margin-top:16px}
+dt{color:var(--soft)}dd{margin:0}
+.points{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 44px}
+.points h3{font-size:19px;margin-bottom:4px}
+.points p,.log li,.text{color:#d8d6d0;max-width:62ch}
+.steps{counter-reset:s;padding:0;max-width:760px}
+.steps li{list-style:none;counter-increment:s;display:flex;gap:18px;padding:13px 0;border-bottom:1px solid var(--line)}
+.steps li:before{content:counter(s);font:400 22px/1.25 Dela;color:var(--mark);min-width:22px}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 32px}
+.keys div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+kbd{font:900 14px/24px Zen,sans-serif;background:var(--lift);border-radius:3px;padding:0 9px;white-space:nowrap}
+.half{display:grid;grid-template-columns:1fr 1fr;gap:44px}
+.half dl{display:grid;grid-template-columns:auto 1fr;gap:8px 28px}
+
+/* 更新と日誌 */
+.log{display:grid;grid-template-columns:150px minmax(0,1fr);gap:28px;padding:26px 0;border-bottom:1px solid var(--line)}
+.log h3{font-size:20px}
+.log ul{padding-left:1.2em;margin-top:8px}
+.log time,.log .v{display:block;color:var(--soft)}
+.log .v{font:400 22px/1.4 Dela;color:var(--mark)}
+.diary{display:grid;grid-template-columns:150px minmax(0,1fr) 260px;gap:28px;padding:26px 0;border-bottom:1px solid var(--line);align-items:start}
+.diary img{border-radius:3px}
+.diary h3{font-size:20px;margin-bottom:6px}
+.diary time{color:var(--soft)}
+.title{font-size:34px;margin-bottom:14px}
+.row{display:grid;grid-template-columns:300px minmax(0,1fr) 330px;background:var(--panel);border-radius:6px;overflow:hidden;align-items:stretch;margin-top:20px}
+.row .mid{padding:20px 26px}
+.row [data-game]{display:flex;flex-direction:column}.row .act{flex:1}.row .go:not(.load){flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
+.empty{color:var(--soft);padding:30px 0}
+
+.cover{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:20;padding:20px}
+.box{background:var(--panel);border-top:5px solid var(--mark);border-radius:4px;max-width:620px;width:100%;padding:28px 32px;max-height:90vh;overflow:auto}
+.box h3{font-size:23px;margin-bottom:8px}
+.box .btn{background:var(--mark);color:var(--ink);font-weight:900;padding:10px 26px;margin-top:20px;border-radius:3px}
+.box label{display:block;margin-top:14px;color:var(--soft)}
+.box .note{color:var(--soft);font-size:14px;margin-top:16px}
+#talk{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--text);color:var(--ink);font-weight:900;padding:12px 24px;border-radius:4px;opacity:0;pointer-events:none;transition:.2s;z-index:30}
+#talk.on{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:900px){
+  header{flex-direction:column;align-items:stretch;gap:0;padding:0 16px}.brand{padding:14px 0 4px}nav a{padding:10px 12px}
+  main{padding:20px 16px 60px}
+  .feature,.detail,.points,.half,.cols,.row,.diary,.log{grid-template-columns:minmax(0,1fr)}
+  .feature .side{padding:22px 20px}.keys{grid-template-columns:1fr 1fr}.log,.diary{gap:8px}.cols{gap:26px}.buy{position:static}
+  .go{font-size:20px;padding:12px 18px}.strip{grid-template-columns:repeat(4,1fr)}.top h1,.title{font-size:27px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
