@@ -161,7 +161,6 @@
           "3人以上で集まったときの確認"
         ]
       },
-      "setup" : "download/RIUGames-Setup.zip",
       "shots" : [
         [
           "shot3.jpg",
@@ -220,8 +219,9 @@
   ],
   "launcher" : {
     "file" : "download/RIUGames.exe",
-    "sha256" : "10c1f2e60430be971135015eb3398131df1911d75dace77b0f7ec6293ffabfea",
-    "size" : 57344,
-    "version" : "1.0.1"
+    "setup" : "download/RIU-Game-Launcher-Setup.zip",
+    "sha256" : "50e1c53e210dab21df26dccd315942abe1c8371684cafe902f576d5818889113",
+    "size" : 1044480,
+    "version" : "1.1.0"
   }
 }
