@@ -69,7 +69,8 @@
     if (!/Windows/.test(navigator.userAgent)) { dialog("<h3>Windows のPCで開いてください</h3><p>" + esc(g.title) + ' は Windows 用のゲームです。Mac やスマートフォンでは動きません。</p><button class="btn" data-close>閉じる</button>'); return; }
     var a = document.createElement("a"); a.href = g.setup; a.download = ""; document.body.appendChild(a); a.click(); a.remove();
     got.write(g.id, g.latest.version);
-    var d = dialog("<h3>あと少しで遊べます</h3><ol class=\"steps\"><li>ダウンロードされた「" + esc(g.setup.split("/").pop()) + "」を開く</li><li>「WindowsによってPCが保護されました」と出たら、「詳細情報」→「実行」を押す</li><li>あとは自動です。ゲームがPCに入り、デスクトップにアイコンができます</li></ol><p class=\"note\">この手順は最初の1回だけです。次からの更新は、「アップデート」を押すだけで終わります。</p><button class=\"btn\" data-close>わかった</button>");
+    var zip = g.setup.split("/").pop();
+    var d = dialog("<h3>あと少しで遊べます</h3><ol class=\"steps\"><li>ダウンロードされた「" + esc(zip) + "」を右クリックして、「すべて展開」を押す</li><li>出てきた「" + esc(zip.replace(".zip", "")) + "」を開く</li><li>「WindowsによってPCが保護されました」と出たら、「詳細情報」→「実行」を押す</li><li>あとは自動です。ゲームがPCに入り、デスクトップにアイコンができます</li></ol><p class=\"note\">この手順は最初の1回だけです。次からの更新は、「アップデート」を押すだけで終わります。</p><p class=\"note\">ダウンロードの所に警告が出たら、その行の「…」から「保存」や「保持する」を選びます。失敗したときは、<a href=\"" + esc(g.setup) + "\" download>もう一度ダウンロード</a>してください。</p><button class=\"btn\" data-close>わかった</button>");
     d.setAttribute("style", "--mark:" + g.color + ";--ink:" + g.ink); refresh();
   }
   function act(what, g) {

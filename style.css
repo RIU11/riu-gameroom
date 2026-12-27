@@ -124,3 +124,4 @@ kbd{font:900 14px/24px Zen,sans-serif;background:var(--lift);border-radius:3px;p
   .go{font-size:20px;padding:12px 18px}.strip{grid-template-columns:repeat(4,1fr)}.top h1,.title{font-size:27px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.note a { color: inherit; text-decoration: underline; }
