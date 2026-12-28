@@ -1,4 +1,7 @@
 {
+  "contact": {
+    "gas": "https://script.google.com/macros/s/AKfycbxTc8gxWkZYfuWJKi_mdmDKOSbxrXLijyCj8z5OwVlZx7ZNlOAREZu1vw2OBNrl1odL/exec"
+  },
   "diary": [
     {
       "date": "2026-12-28",
@@ -217,16 +220,6 @@
       ]
     }
   ],
-  "launcher": {
-    "file": "download/RIUGames.exe",
-    "setup": "download/RIU-Game-Launcher-Setup.zip",
-    "sha256": "50e1c53e210dab21df26dccd315942abe1c8371684cafe902f576d5818889113",
-    "size": 1044480,
-    "version": "1.1.0"
-  },
-  "contact": {
-    "gas": "https://script.google.com/macros/s/AKfycbxTc8gxWkZYfuWJKi_mdmDKOSbxrXLijyCj8z5OwVlZx7ZNlOAREZu1vw2OBNrl1odL/exec"
-  },
   "help": [
     [
       "無料で遊べますか？",
@@ -264,5 +257,12 @@
       "不具合を見つけたとき・要望があるときは？",
       "メイン画面の下の「フィードバックを送信」から送ってください。スクリーンショットも付けられます。返事がほしいときは、このページの下の「お問い合わせ」から、返信用のメールアドレスを入れて送ってください。"
     ]
-  ]
+  ],
+  "launcher": {
+    "file": "download/RIUGames.exe",
+    "setup": "download/RIU-Game-Launcher-Setup.zip",
+    "sha256": "e82c1bcb417bf57e1099c04ac862e21092c6714c0029ad955b1b450d1831b0fd",
+    "size": 1049600,
+    "version": "1.2.0"
+  }
 }
