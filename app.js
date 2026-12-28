@@ -15,11 +15,11 @@
   // ---------------------------------------------------------------- 押したとき
 
   function dialog(html) {
-    var d = document.createElement("div"), before = document.activeElement; d.className = "cover"; d.innerHTML = '<div class="box" role="dialog" aria-modal="true">' + html + "</div>";
+    var d = document.createElement("div"), before = document.activeElement; d.className = "cover"; d.innerHTML = '<div class="box" role="dialog" aria-modal="true"><button class="x" data-close aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' + html + "</div>";
     function close() { d.remove(); document.removeEventListener("keydown", key); if (before) before.focus(); }
     function key(e) { if (e.key === "Escape") close(); }
     d.addEventListener("click", function (e) { if (e.target === d || e.target.closest("[data-close]")) close(); });
-    document.addEventListener("keydown", key); document.body.appendChild(d); d.querySelector("button").focus(); return d;
+    document.addEventListener("keydown", key); document.body.appendChild(d); (d.querySelector("textarea,input:not([type=file]):not([type=checkbox]),select") || d.querySelector(".box > .btn, .box button:not(.x)") || d.querySelector("button")).focus(); return d;
   }
   function download(g) {
     if (!/Windows/.test(navigator.userAgent)) { dialog('<h3>Windows のPCで開いてください</h3><p>ランチャーとゲームは、Windows 用です。Mac やスマートフォンでは動きません。</p><button class="btn" data-close>閉じる</button>'); return; }
@@ -38,12 +38,91 @@
   function update(g, u, named) {
     return '<article class="log"' + paint(g) + '><div><span class="v">' + esc(u.version) + "</span>" + day(u.date) + "</div><div><h3>" + (named ? '<a href="#/game/' + g.id + '">' + esc(g.title) + "</a>　" : "") + esc(u.title) + "</h3><ul>" + u.items.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></div></article>";
   }
+  // ---------------------------------------------------------------- フィードバック・ヘルプ・直接連絡
+
+  function field(label, html, note) { return '<label class="f"><span>' + label + (note ? "<small>" + note + "</small>" : "") + "</span>" + html + "</label>"; }
+  var TRAP = '<input class="trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">';
+  var CLIP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5 12.4 20a5.5 5.5 0 0 1-7.8-7.8l8.9-8.9a3.7 3.7 0 0 1 5.2 5.2l-8.9 8.9a1.8 1.8 0 0 1-2.6-2.6L15.5 7"/></svg>';
+  var SHOTS = 3, SHOT_MB = 5, SHOT_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+  function below() {
+    return '<div class="more-area"><section class="fb" id="feedback"><h2>フィードバック</h2><p class="text">遊んだ感想、不具合、ほしい機能を教えてください。スクリーンショットも付けられます。</p><button class="btn" data-fb>フィードバックを送信</button></section>' +
+      '<section class="help" id="help"><details class="all"><summary><span><b>ヘルプ</b><small>よくある質問</small></span></summary><div class="qa">' +
+      data.help.map(function (q) { return "<details><summary>" + esc(q[0]) + "</summary><p>" + esc(q[1]) + "</p></details>"; }).join("") + "</div></details></section></div>";
+  }
+  function feedback() {
+    var d = dialog('<h3>フィードバックを送信</h3><form data-form="feedback"><textarea name="message" rows="6" maxlength="4000" required placeholder="不具合の報告、ほしい機能、感想など。できるだけくわしく教えてください。"></textarea>' +
+      '<p class="warn"><i>!</i>フィードバックやスクリーンショットに、名前、住所、パスワードなどの個人情報を入れないでください。</p>' +
+      '<div class="drop"><label class="attach">' + CLIP + '<input type="file" accept="' + SHOT_TYPES.join(",") + '" multiple>スクリーンショットを添付</label><span>またはここにドラッグ</span></div><div class="thumbs"></div>' +
+      '<label class="toggle"><input type="checkbox" name="log" checked><span class="sw"></span><span>環境の情報を送る<small>ブラウザー・OS・画面の大きさ</small></span></label>' +
+      '<p class="note">入力した情報は「RIUのゲーム制作部屋」に送信されます</p>' + TRAP +
+      '<div class="two"><button class="btn quiet" type="button" data-close>キャンセル</button><button class="btn" type="submit" disabled>送信</button></div><p class="said" role="status"></p></form>');
+    var form = d.querySelector("form"), box = d.querySelector(".box"), thumbs = d.querySelector(".thumbs"), go = form.querySelector("[type=submit]"), said = form.querySelector(".said");
+    form._files = [];
+    function ready() { go.disabled = !form.message.value.trim(); }
+    function show() {
+      thumbs.innerHTML = form._files.map(function (f, i) { return '<figure><img src="' + f.url + '" alt=""><button type="button" data-drop-shot="' + i + '" aria-label="外す">×</button></figure>'; }).join("");
+    }
+    function add(list) {
+      [].forEach.call(list || [], function (f) {
+        if (SHOT_TYPES.indexOf(f.type) < 0) { said.className = "said bad"; said.textContent = "付けられるのは画像（PNG・JPEG・WebP・GIF）だけです。"; return; }
+        if (f.size > SHOT_MB * 1048576) { said.className = "said bad"; said.textContent = "1枚 " + SHOT_MB + "MB までです。"; return; }
+        if (form._files.length >= SHOTS) { said.className = "said bad"; said.textContent = SHOTS + "枚までです。"; return; }
+        form._files.push({ file: f, url: URL.createObjectURL(f) }); said.textContent = "";
+      });
+      show();
+    }
+    form.message.addEventListener("input", ready);
+    form.querySelector("input[type=file]").addEventListener("change", function (e) { add(e.target.files); e.target.value = ""; });
+    thumbs.addEventListener("click", function (e) { var b = e.target.closest("[data-drop-shot]"); if (!b) return; var f = form._files.splice(+b.dataset.dropShot, 1)[0]; URL.revokeObjectURL(f.url); show(); });
+    box.addEventListener("dragover", function (e) { e.preventDefault(); box.classList.add("over"); });
+    box.addEventListener("dragleave", function (e) { if (!box.contains(e.relatedTarget)) box.classList.remove("over"); });
+    box.addEventListener("drop", function (e) { e.preventDefault(); box.classList.remove("over"); add(e.dataTransfer.files); });
+    box.addEventListener("paste", function (e) { var f = [].filter.call(e.clipboardData.files || [], function (x) { return /^image\//.test(x.type); }); if (f.length) add(f); });
+  }
+  function ask() {
+    dialog('<h3>直接連絡</h3><form data-form="contact">' +
+      field("用件", '<input name="subject" required maxlength="120" placeholder="例：ダウンロードできない">') + field("本文", '<textarea name="message" rows="6" required maxlength="4000"></textarea>') +
+      field("返信用のメールアドレス", '<input type="email" name="email" required autocomplete="email" maxlength="200">') +
+      '<p class="note">返事は、入れてもらったメールアドレスに送ります。メールアドレスは、返事をするときだけに使います。</p>' + TRAP +
+      '<div class="two"><button class="btn quiet" type="button" data-close>キャンセル</button><button class="btn" type="submit">送信</button></div><p class="said" role="status"></p></form>');
+  }
+  function about() {
+    return { page: location.href, browser: navigator.userAgent, language: navigator.language, screen: screen.width + "×" + screen.height, window: innerWidth + "×" + innerHeight, scale: devicePixelRatio, timezone: (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || "", site: (document.querySelector('script[src^="app.js"]') || {}).src || "" };
+  }
+  function uuid() { return crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2); }
+  // 送り先は games.json の contact（Supabase の URL と公開用の鍵）。表と画像の置き場には書きこむことしかできず、読めるのは管理ページだけ
+  function send(form) {
+    var said = form.querySelector(".said"), go = form.querySelector("[type=submit]"), f = new FormData(form), kind = form.dataset.form, c = data.contact || {};
+    if (f.get("botcheck")) return;
+    if (!c.url || !c.key) { said.className = "said bad"; said.textContent = "送り先を準備しています。もう少し待ってください。"; return; }
+    var row = { kind: kind, body: String(f.get("message") || "").trim() };
+    if (!row.body) return;
+    if (kind === "contact") { row.subject = String(f.get("subject") || "").trim(); row.reply_email = String(f.get("email") || "").trim(); }
+    else if (f.get("log")) row.info = about();
+    var auth = /^eyJ/.test(c.key) ? { apikey: c.key, Authorization: "Bearer " + c.key } : { apikey: c.key }, files = form._files || [], folder = uuid();
+    go.disabled = true; said.className = "said"; said.textContent = files.length ? "画像を送っています…" : "送っています…";
+    Promise.all(files.map(function (x, i) {
+      var path = folder + "/" + (i + 1) + "." + (x.file.type.split("/")[1] || "png").replace("jpeg", "jpg");
+      return fetch(c.url + "/storage/v1/object/shots/" + path, { method: "POST", headers: Object.assign({ "Content-Type": x.file.type, "x-upsert": "false" }, auth), body: x.file })
+        .then(function (r) { if (!r.ok) throw 0; return path; });
+    })).then(function (paths) {
+      if (paths.length) row.shots = paths;
+      said.textContent = "送っています…";
+      return fetch(c.url + "/rest/v1/messages", { method: "POST", headers: Object.assign({ "Content-Type": "application/json", Prefer: "return=minimal" }, auth), body: JSON.stringify(row) });
+    }).then(function (r) {
+      if (!r.ok) throw 0;
+      var box = form.closest(".box");
+      box.innerHTML = '<button class="x" data-close aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h3>送信しました</h3><p>' + (kind === "contact" ? "返事まで少し待ってください。" : "ありがとうございます。いただいた内容は、これからの更新に使います。") + '</p><div class="two"><button class="btn" data-close>閉じる</button></div>';
+      box.querySelector(".btn").focus();
+    }).catch(function () { said.className = "said bad"; said.textContent = "送れませんでした。インターネットを確かめて、もう一度押してください。"; go.disabled = false; });
+  }
+
   var pages = {
     // 最初の画面：主なゲームを、窓いっぱいの絵で並べる。3つをこえたら横に送る
     "": function () {
       return '<div class="panels" style="--n:' + Math.min(3, data.games.length) + '">' + data.games.map(function (g) {
         return '<a class="panel" href="#/game/' + g.id + '"' + paint(g) + '><img src="' + file(g, "hero.jpg") + '" alt=""><div><h1>' + esc(g.title) + "</h1><p>" + esc(g.kind) + '</p><span class="open">くわしく見る ›</span></div></a>';
-      }).join("") + "</div>" + (data.games.length > 3 ? '<button class="side-go" data-side="-1" aria-label="前のゲーム">‹</button><button class="side-go next" data-side="1" aria-label="次のゲーム">›</button>' : "");
+      }).join("") + "</div>" + (data.games.length > 3 ? '<button class="side-go" data-side="-1" aria-label="前のゲーム">‹</button><button class="side-go next" data-side="1" aria-label="次のゲーム">›</button>' : "") + below();
     },
     game: function (id) {
       var g = game(id); if (!g) return '<p class="empty">そのゲームは見つかりません。<a class="more" href="#/">ゲームの一覧へ</a></p>';
@@ -76,6 +155,8 @@
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-get]"), side = e.target.closest("[data-side]"), s = e.target.closest("[data-shot]");
     if (b) download(game(b.dataset.get));
+    if (e.target.closest("[data-ask]")) ask();
+    if (e.target.closest("[data-fb]")) feedback();
     if (side) { var row = document.querySelector(".panels"); row.scrollBy({ left: side.dataset.side * row.firstChild.offsetWidth, behavior: "smooth" }); }
     if (s) {
       shot = +s.dataset.shot; var g = game(route()[1]), p = shot ? g.shots[shot - 1] : ["hero.jpg", g.title], big = document.getElementById("big");
@@ -83,6 +164,7 @@
       [].forEach.call(document.querySelectorAll("[data-shot]"), function (x) { x.className = x === s ? "on" : ""; });
     }
   });
+  document.addEventListener("submit", function (e) { var f = e.target.closest("[data-form]"); if (f) { e.preventDefault(); send(f); } });
   window.addEventListener("hashchange", function () { shot = 0; draw(); });
 
   function load() { return fetch("data/games.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) { data = d; }); }
