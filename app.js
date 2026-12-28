@@ -79,12 +79,16 @@
     box.addEventListener("paste", function (e) { var f = [].filter.call(e.clipboardData.files || [], function (x) { return /^image\//.test(x.type); }); if (f.length) add(f); });
   }
   function ask() {
-    dialog('<h3>お問い合わせ</h3><form data-form="contact">' +
+    var d = dialog('<h3>お問い合わせ</h3><form data-form="contact">' +
       field("用件", '<input name="subject" required maxlength="120" placeholder="例：ダウンロードできない">') + field("本文", '<textarea name="message" rows="6" required maxlength="4000"></textarea>') +
       field("返信用のメールアドレス", '<input type="email" name="email" required autocomplete="email" maxlength="200">') +
       '<p class="note">返事は、入れてもらったメールアドレスに送ります。メールアドレスは、返事をするときだけに使います。</p>' + TRAP +
-      '<div class="two"><button class="btn quiet" type="button" data-close>キャンセル</button><button class="btn" type="submit">送信</button></div><p class="said" role="status"></p></form>');
+      '<div class="two"><button class="btn quiet" type="button" data-close>キャンセル</button><button class="btn" type="submit" disabled>送信</button></div><p class="said" role="status"></p></form>');
+    // 用件・本文・メールアドレスが全部うまるまで、送信は押せない
+    var form = d.querySelector("form"), go = form.querySelector("[type=submit]");
+    form.addEventListener("input", function () { go.disabled = !(form.subject.value.trim() && form.message.value.trim() && MAIL.test(form.email.value.trim())); });
   }
+  var MAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
   function about() {
     return { page: location.href, browser: navigator.userAgent, language: navigator.language, screen: screen.width + "×" + screen.height, window: innerWidth + "×" + innerHeight, scale: devicePixelRatio, timezone: (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || "", site: (document.querySelector('script[src^="app.js"]') || {}).src || "" };
   }
@@ -113,7 +117,7 @@
     if (!c.gas) { said.className = "said bad"; said.textContent = "送り先を準備しています。もう少し待ってください。"; return; }
     var row = { action: "send", kind: kind, body: String(f.get("message") || "").trim() };
     if (!row.body) return;
-    if (kind === "contact") { row.subject = String(f.get("subject") || "").trim(); row.reply_email = String(f.get("email") || "").trim(); }
+    if (kind === "contact") { row.subject = String(f.get("subject") || "").trim(); row.reply_email = String(f.get("email") || "").trim(); if (!row.subject || !MAIL.test(row.reply_email)) return; }
     else if (f.get("log")) row.info = about();
     var files = form._files || [];
     go.disabled = true; said.className = "said"; said.textContent = "送っています…";
