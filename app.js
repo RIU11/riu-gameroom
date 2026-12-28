@@ -25,7 +25,7 @@
     if (!/Windows/.test(navigator.userAgent)) { dialog('<h3>Windows のPCで開いてください</h3><p>ランチャーとゲームは、Windows 用です。Mac やスマートフォンでは動きません。</p><button class="btn" data-close>閉じる</button>'); return; }
     var a = document.createElement("a"); a.href = data.launcher.setup; a.download = ""; document.body.appendChild(a); a.click(); a.remove();
     var zip = data.launcher.setup.split("/").pop();
-    var d = dialog("<h3>RIU-Gameランチャーをダウンロードしています</h3><ol class=\"steps\"><li>ダウンロードされた「" + esc(zip) + "」を右クリックして、「すべて展開」を押す</li><li>出てきた「" + esc(zip.replace(".zip", "")) + "」を開く</li><li>「WindowsによってPCが保護されました」と出たら、「詳細情報」→「実行」を押す</li><li>ランチャーが開きます。「ストア」で" + (g ? " " + esc(g.title) + " " : "ゲーム") + "を選び、「ゲームをダウンロード」を押す</li></ol><p class=\"note\">もうランチャーが入っている人は、デスクトップの「RIU-Gameランチャー」を開いてください。</p><p class=\"note\">ダウンロードの所に警告が出たら、その行の「…」から「保存」や「保持する」を選びます。失敗したときは、<a href=\"" + esc(data.launcher.setup) + "\" download>もう一度ダウンロード</a>してください。</p><button class=\"btn\" data-close>わかった</button>");
+    var d = dialog("<h3>RIU-Game Launcher をダウンロードしています</h3><ol class=\"steps\"><li>ダウンロードされた「" + esc(zip) + "」を右クリックして、「すべて展開」を押す</li><li>出てきた「" + esc(zip.replace(".zip", "")) + "」を開く</li><li>「WindowsによってPCが保護されました」と出たら、「詳細情報」→「実行」を押す</li><li>ランチャーが開きます。「ストア」で" + (g ? " " + esc(g.title) + " " : "ゲーム") + "を選び、「ゲームをダウンロード」を押す</li></ol><p class=\"note\">もうランチャーが入っている人は、デスクトップの「RIU-Gameランチャー」を開いてください。</p><p class=\"note\">ダウンロードの所に警告が出たら、その行の「…」から「保存」や「保持する」を選びます。失敗したときは、<a href=\"" + esc(data.launcher.setup) + "\" download>もう一度ダウンロード</a>してください。</p><button class=\"btn\" data-close>わかった</button>");
     if (g) d.setAttribute("style", "--mark:" + g.color + ";--ink:" + g.ink);
   }
 
