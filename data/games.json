@@ -38,6 +38,15 @@
       "title": "最初の形ができた"
     }
   ],
+  "firebase": {
+    "apiKey": "AIzaSyBQobgo0zTUyZWmRpBEUECs5j7LwiYR56A",
+    "appId": "1:694159484135:web:abec88e7e590799a38ee42",
+    "authDomain": "riu-gameroom.firebaseapp.com",
+    "databaseURL": "https://riu-gameroom-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "messagingSenderId": "694159484135",
+    "projectId": "riu-gameroom",
+    "storageBucket": "riu-gameroom.firebasestorage.app"
+  },
   "games": [
     {
       "color": "#ffd400",
@@ -261,8 +270,8 @@
   "launcher": {
     "file": "download/RIUGames.exe",
     "setup": "download/RIU-Game-Launcher-Setup.zip",
-    "sha256": "e82c1bcb417bf57e1099c04ac862e21092c6714c0029ad955b1b450d1831b0fd",
-    "size": 1049600,
-    "version": "1.2.0"
+    "sha256": "31b6ecb42ce66133b16a03321b2705fe32379f8aa28c519908bfa8a098b2b172",
+    "size": 1089024,
+    "version": "1.3.0"
   }
 }

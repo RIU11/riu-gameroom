@@ -159,6 +159,9 @@
         data.help.map(function (q) { return "<details><summary>" + esc(q[0]) + "</summary><p>" + esc(q[1]) + "</p></details>"; }).join("") + "</div>" +
         '<section class="ask-card"><div><h2>解決しないときは</h2><p class="text">お問い合わせから送ってください。入れてもらったメールアドレスに、返事をします。</p></div><div class="two"><button class="btn quiet" data-fb>フィードバックを送信</button><button class="btn" data-ask>お問い合わせ</button></div></section>';
     },
+    // アカウント（ログイン・フレンド）と、ランチャーの Google ログインの中つぎ。中身は account.js
+    account: function () { return window.RIUSiteAccount ? window.RIUSiteAccount.page() : '<p class="empty">読みこんでいます…</p>'; },
+    link: function () { return window.RIUSiteAccount ? window.RIUSiteAccount.page() : '<p class="empty">読みこんでいます…</p>'; },
     updates: function () {
       var all = []; data.games.forEach(function (g) { g.updates.forEach(function (u) { all.push([g, u]); }); });
       all.sort(function (a, b) { return a[1].date < b[1].date ? 1 : -1; });
@@ -169,7 +172,7 @@
     }
   };
 
-  function route() { return location.hash.replace(/^#\/?/, "").split("/"); }
+  function route() { return location.hash.replace(/^#\/?/, "").split("?")[0].split("/"); }
   function draw() {
     if (!data) return;
     var r = route(), make = pages[r[0]] || pages[""], here = location.hash;
@@ -193,6 +196,6 @@
   document.addEventListener("submit", function (e) { var f = e.target.closest("[data-form]"); if (f) { e.preventDefault(); send(f); } });
   window.addEventListener("hashchange", function () { shot = 0; draw(); });
 
-  function load() { return fetch("data/games.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) { data = d; }); }
+  function load() { return fetch("data/games.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) { data = d; window.RIUSiteData = d; window.dispatchEvent(new Event("riu-data")); }); }
   load().then(function () { draw(); foot(); window.TTAnnounce.checkAndShow(); }).catch(function () { page.innerHTML = '<p class="empty">読みこめませんでした。インターネットを確かめて、もう一度開いてください。</p>'; });
 })();
