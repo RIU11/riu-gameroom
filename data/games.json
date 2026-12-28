@@ -270,8 +270,8 @@
   "launcher": {
     "file": "download/RIUGames.exe",
     "setup": "download/RIU-Game-Launcher-Setup.zip",
-    "sha256": "31b6ecb42ce66133b16a03321b2705fe32379f8aa28c519908bfa8a098b2b172",
-    "size": 1089024,
-    "version": "1.3.0"
+    "sha256": "2426e95c35203ab05829aac320e16feb5e00a3cbfc0c60cbed06ac717f9f7cdb",
+    "size": 1095680,
+    "version": "1.4.0"
   }
 }

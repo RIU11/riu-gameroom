@@ -31,6 +31,7 @@
       return '<h1 class="title">アカウント</h1><div class="acc-grid"><div>' +
         '<section class="card acc-me"><div><b id="acc-name">' + esc(a.profile.name) + '</b><small>' + esc(a.user.email) + (a.user.google ? "（Google）" : "") + '</small></div><div class="two"><button class="btn quiet" data-acc="rename">名前を変える</button><button class="btn quiet" data-acc="logout">ログアウト</button></div><form data-acc-form="rename" hidden><label class="f"><span>新しい名前</span><input name="name" maxlength="16" value="' + esc(a.profile.name) + '"></label><div class="two"><button class="btn" type="submit">変える</button></div><p class="said" id="acc-said"></p></form></section>' +
         '<section class="card"><h2>プレイ時間</h2><div id="acc-time"></div><p class="note">ランチャーで遊んだ時間です。ゲームを消しても、PC を変えても残ります。</p></section></div><div>' +
+        '<section class="card" id="acc-inv-card" hidden><h2>部屋への招待</h2><div id="acc-inv"></div></section>' +
         '<section class="card"><h2>届いた申請</h2><div id="acc-in"></div></section>' +
         '<section class="card"><h2>フレンド</h2><div id="acc-friends"></div><p class="note">ランチャーを開いている人はオンライン、遊んでいる人は「プレイ中」と出ます。</p></section>' +
         '<section class="card"><h2>フレンドを探す</h2><label class="f"><span>名前で探す</span><input id="acc-find" autocomplete="off" placeholder="名前の始めを入れる"></label><div id="acc-found"></div></section></div></div>';
@@ -58,6 +59,9 @@
     var a = A();
     var t = games().map(function (g) { var sec = a.played[g.id] || 0; return '<div class="acc-row"><b>' + esc(g.title) + "</b><span>" + (sec >= 60 ? hours(sec) : "まだ遊んでいません") + "</span></div>"; }).join("");
     if ($("acc-time")) $("acc-time").innerHTML = t;
+    // 招待：ランチャーでは「参加」でゲームが開いて、その部屋に入る。サイトでは知らせるだけ
+    $("acc-inv-card").hidden = !a.invites.length;
+    $("acc-inv").innerHTML = a.invites.map(function (v) { return '<div class="acc-row"><b>' + esc(v.name) + '</b><span>' + esc(title(v.game)) + '</span><span class="two">' + (window.RIUAccountJoin ? '<button class="btn small" data-acc-join="' + v.uid + '">参加</button>' : "") + '<button class="btn small quiet" data-acc-dismiss="' + v.uid + '">消す</button></span></div>'; }).join("") + (window.RIUAccountJoin ? "" : '<p class="note">ランチャーから参加できます。</p>');
     $("acc-in").innerHTML = a.incoming.length ? a.incoming.map(function (r) { return '<div class="acc-row"><b>' + esc(r.name) + '</b><span class="two"><button class="btn small" data-acc-accept="' + r.uid + '">承認</button><button class="btn small quiet" data-acc-decline="' + r.uid + '">拒否</button></span></div>'; }).join("") : '<p class="note">今はありません。</p>';
     var fr = a.friends.slice().sort(function (x, y) { return rank(y) - rank(x) || x.name.localeCompare(y.name); });
     $("acc-friends").innerHTML = fr.length ? fr.map(function (f) { var st = f.status || {}; return '<div class="acc-row"><b><i class="dot ' + (st.state || "off") + '"></i>' + esc(f.name) + '</b><span class="st-text">' + (st.state === "playing" ? esc(title(st.game)) + " をプレイ中" : st.state === "online" ? "オンライン" : "オフライン") + '</span><button class="link" data-acc-unfriend="' + f.uid + '" data-name="' + esc(f.name) + '">外す</button></div>'; }).join("") : '<p class="note">まだいません。下の「フレンドを探す」から申請できます。</p>';
@@ -79,7 +83,7 @@
 
   // ---------------------------------------------------------------- 操作
   document.addEventListener("click", function (e) {
-    var t = e.target.closest("[data-acc],[data-mode],[data-acc-accept],[data-acc-decline],[data-acc-request],[data-acc-cancel],[data-acc-unfriend]"); if (!t || !A()) return;
+    var t = e.target.closest("[data-acc],[data-mode],[data-acc-accept],[data-acc-decline],[data-acc-request],[data-acc-cancel],[data-acc-unfriend],[data-acc-join],[data-acc-dismiss]"); if (!t || !A()) return;
     var a = A(), d = t.dataset;
     if (d.mode) { var form = t.closest("form"); form.querySelectorAll("[data-mode]").forEach(function (b) { b.classList.toggle("on", b === t); }); form.querySelector("[type=submit]").textContent = d.mode === "up" ? "登録する" : "ログイン"; form.dataset.mode = d.mode; form.pass.autocomplete = d.mode === "up" ? "new-password" : "current-password"; return; }
     var act = d.acc;
@@ -100,6 +104,8 @@
     if (d.accDecline) run(a.decline(d.accDecline));
     if (d.accRequest) run(a.request(d.accRequest));
     if (d.accCancel) run(a.cancel(d.accCancel));
+    if (d.accDismiss) run(a.dismissInvite(d.accDismiss));
+    if (d.accJoin) { var v = a.invites.filter(function (x) { return x.uid === d.accJoin; })[0]; if (v) { t.disabled = true; window.RIUAccountJoin(v).then(function () { return a.dismissInvite(v.uid); }).catch(function (err) { t.disabled = false; alert(err && err.message || "ゲームを開けませんでした。"); }); } }
     if (d.accUnfriend && confirm(d.name + " をフレンドから外しますか？")) run(a.unfriend(d.accUnfriend));
   });
   document.addEventListener("submit", function (e) {

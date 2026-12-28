@@ -8,10 +8,10 @@ import { getDatabase, ref, get, set, update, remove, onValue, off, query, orderB
 const NAME = /^[^\s.#$\[\]\/]{2,16}$/;
 let auth = null, db = null, stops = [], statusStops = {}, presence = { game: "", on: false }, useOnline = false;
 const A = window.RIUAccount = {
-  ready: false, user: null, profile: null, friends: [], incoming: [], played: {},
+  ready: false, user: null, profile: null, friends: [], incoming: [], invites: [], played: {},
   NAME,
   start, signInGoogle, signInGoogleToken, signInEmail, signUpEmail, resetPassword, logout,
-  nameFree, setName, search, request, cancel, accept, decline, unfriend, setPresence, setPlaytime, why
+  nameFree, setName, search, request, cancel, accept, decline, unfriend, invite, dismissInvite, setPresence, setPlaytime, why
 };
 const tell = () => window.dispatchEvent(new Event("riu-account"));
 const names = {};
@@ -30,7 +30,7 @@ function start(config, opts) {
   onAuthStateChanged(auth, (u) => {
     stops.forEach((f) => f()); stops = []; Object.values(statusStops).forEach((f) => f()); statusStops = {};
     A.user = u ? { uid: u.uid, email: u.email || "", google: u.providerData.some((p) => p.providerId === "google.com") } : null;
-    A.profile = null; A.friends = []; A.incoming = []; A.played = {}; Object.keys(sent).forEach((k) => delete sent[k]);
+    A.profile = null; A.friends = []; A.incoming = []; A.invites = []; A.played = {}; Object.keys(sent).forEach((k) => delete sent[k]);
     if (!u) { A.ready = true; tell(); return; }
     watch(u.uid);
   });
@@ -57,6 +57,13 @@ function watch(me) {
     const v = s.val() || {};
     A.incoming = await Promise.all(Object.keys(v).map(async (id) => ({ uid: id, name: await nameOf(id), at: v[id] })));
     A.incoming.sort((a, b) => b.at - a.at); tell();
+  });
+  // 部屋への招待（フレンドから。1時間より前の物は出さない）
+  on("invites/" + me, async (s) => {
+    const v = s.val() || {}, now = Date.now();
+    A.invites = (await Promise.all(Object.keys(v).filter((id) => v[id] && now - v[id].at < 3600000).map(async (id) => ({ uid: id, name: await nameOf(id), game: v[id].game, code: v[id].code, at: v[id].at }))))
+      .sort((a, b) => b.at - a.at);
+    tell();
   });
   on("playtime/" + me, (s) => {
     const v = s.val() || {}; A.played = {};
@@ -127,6 +134,9 @@ function request(uid) { return set(ref(db, "requests/" + uid + "/" + A.user.uid)
 function cancel(uid) { return remove(ref(db, "requests/" + uid + "/" + A.user.uid)); }
 function accept(uid) { const me = A.user.uid; return update(ref(db), { ["friends/" + me + "/" + uid]: true, ["friends/" + uid + "/" + me]: true, ["requests/" + me + "/" + uid]: null }); }
 function decline(uid) { return remove(ref(db, "requests/" + A.user.uid + "/" + uid)); }
+// 部屋に呼ぶ：相手（フレンドだけ）に、ゲームと部屋の合言葉を送る。相手が参加するか、消すまで残る
+function invite(uid, game, code) { return set(ref(db, "invites/" + uid + "/" + A.user.uid), { game: String(game), code: String(code), at: Date.now() }); }
+function dismissInvite(uid) { return remove(ref(db, "invites/" + A.user.uid + "/" + uid)); }
 function unfriend(uid) { const me = A.user.uid; return update(ref(db), { ["friends/" + me + "/" + uid]: null, ["friends/" + uid + "/" + me]: null }); }
 
 // ---------------------------------------------------------------- オンライン状態（閉じたら自動で消える）
