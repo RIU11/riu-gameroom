@@ -144,3 +144,17 @@ main.wide{max-width:none;padding:0;position:relative;display:grid}
 .say a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:900px){.get{position:absolute;right:16px;top:14px;padding:4px 16px;font-size:14px}.panel{height:calc(100vh - 103px)}.panels{--n:1!important}}
 .buy .go .t,.row .go .t{flex-direction:column;align-items:flex-start;gap:2px}
+
+/* スマホ：横長の絵を切らずに全部見せ、題名はその下に置く */
+.panel .open{display:none}
+@media(max-width:900px),(max-height:500px){
+  .panels{--n:1!important}
+  .panel{height:auto;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+  .panel img{height:auto;aspect-ratio:16/9;flex:none}
+  .panel:hover img{transform:none}
+  .panel div{position:static;padding:22px 20px 30px;background:none}
+  .panel h1{font-size:clamp(24px,8vw,56px);overflow-wrap:normal;white-space:nowrap}
+  .panel p{font-size:16px;margin-top:6px;color:var(--soft)}
+  .panel .open{display:inline-block;align-self:flex-start;margin-top:18px;background:var(--mark);color:var(--ink);font-weight:900;padding:10px 22px;border-radius:4px}
+}
+@media(max-width:520px){.keys{grid-template-columns:minmax(0,1fr)}}

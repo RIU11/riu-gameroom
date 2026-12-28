@@ -42,7 +42,7 @@
     // 最初の画面：主なゲームを、窓いっぱいの絵で並べる。3つをこえたら横に送る
     "": function () {
       return '<div class="panels" style="--n:' + Math.min(3, data.games.length) + '">' + data.games.map(function (g) {
-        return '<a class="panel" href="#/game/' + g.id + '"' + paint(g) + '><img src="' + file(g, "hero.jpg") + '" alt=""><div><h1>' + esc(g.title) + "</h1><p>" + esc(g.kind) + "</p></div></a>";
+        return '<a class="panel" href="#/game/' + g.id + '"' + paint(g) + '><img src="' + file(g, "hero.jpg") + '" alt=""><div><h1>' + esc(g.title) + "</h1><p>" + esc(g.kind) + '</p><span class="open">くわしく見る ›</span></div></a>';
       }).join("") + "</div>" + (data.games.length > 3 ? '<button class="side-go" data-side="-1" aria-label="前のゲーム">‹</button><button class="side-go next" data-side="1" aria-label="次のゲーム">›</button>' : "");
     },
     game: function (id) {
