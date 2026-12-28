@@ -38,7 +38,7 @@
   function update(g, u, named) {
     return '<article class="log"' + paint(g) + '><div><span class="v">' + esc(u.version) + "</span>" + day(u.date) + "</div><div><h3>" + (named ? '<a href="#/game/' + g.id + '">' + esc(g.title) + "</a>　" : "") + esc(u.title) + "</h3><ul>" + u.items.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></div></article>";
   }
-  // ---------------------------------------------------------------- フィードバック・ヘルプ・直接連絡
+  // ---------------------------------------------------------------- フィードバック・ヘルプ・お問い合わせ
 
   function field(label, html, note) { return '<label class="f"><span>' + label + (note ? "<small>" + note + "</small>" : "") + "</span>" + html + "</label>"; }
   var TRAP = '<input class="trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">';
@@ -46,8 +46,7 @@
   var SHOTS = 3, SHOT_MB = 5, SHOT_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
   function below() {
     return '<div class="more-area"><section class="fb" id="feedback"><h2>フィードバック</h2><p class="text">遊んだ感想、不具合、ほしい機能を教えてください。スクリーンショットも付けられます。</p><button class="btn" data-fb>フィードバックを送信</button></section>' +
-      '<section class="help" id="help"><details class="all"><summary><span><b>ヘルプ</b><small>よくある質問</small></span></summary><div class="qa">' +
-      data.help.map(function (q) { return "<details><summary>" + esc(q[0]) + "</summary><p>" + esc(q[1]) + "</p></details>"; }).join("") + "</div></details></section></div>";
+      '<a class="help-go" href="#/help"><span><b>ヘルプ</b><small>よくある質問・お問い合わせ</small></span><i>›</i></a></div>';
   }
   function feedback() {
     var d = dialog('<h3>フィードバックを送信</h3><form data-form="feedback"><textarea name="message" rows="6" maxlength="4000" required placeholder="不具合の報告、ほしい機能、感想など。できるだけくわしく教えてください。"></textarea>' +
@@ -80,7 +79,7 @@
     box.addEventListener("paste", function (e) { var f = [].filter.call(e.clipboardData.files || [], function (x) { return /^image\//.test(x.type); }); if (f.length) add(f); });
   }
   function ask() {
-    dialog('<h3>直接連絡</h3><form data-form="contact">' +
+    dialog('<h3>お問い合わせ</h3><form data-form="contact">' +
       field("用件", '<input name="subject" required maxlength="120" placeholder="例：ダウンロードできない">') + field("本文", '<textarea name="message" rows="6" required maxlength="4000"></textarea>') +
       field("返信用のメールアドレス", '<input type="email" name="email" required autocomplete="email" maxlength="200">') +
       '<p class="note">返事は、入れてもらったメールアドレスに送ります。メールアドレスは、返事をするときだけに使います。</p>' + TRAP +
@@ -89,32 +88,44 @@
   function about() {
     return { page: location.href, browser: navigator.userAgent, language: navigator.language, screen: screen.width + "×" + screen.height, window: innerWidth + "×" + innerHeight, scale: devicePixelRatio, timezone: (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || "", site: (document.querySelector('script[src^="app.js"]') || {}).src || "" };
   }
-  function uuid() { return crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2); }
-  // 送り先は games.json の contact（Supabase の URL と公開用の鍵）。表と画像の置き場には書きこむことしかできず、読めるのは管理ページだけ
+  // 画像は送る前に小さくする（長い辺 1600、JPEG）。GIF はそのまま
+  function shrink(file) {
+    return new Promise(function (ok, ng) {
+      var rd = new FileReader();
+      rd.onload = function () {
+        if (file.type === "image/gif") { ok({ type: file.type, data: String(rd.result).split(",")[1] }); return; }
+        var img = new Image();
+        img.onload = function () {
+          var r = Math.min(1, 1600 / Math.max(img.width, img.height)), cv = document.createElement("canvas");
+          cv.width = Math.round(img.width * r); cv.height = Math.round(img.height * r);
+          cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+          ok({ type: "image/jpeg", data: cv.toDataURL("image/jpeg", 0.85).split(",")[1] });
+        };
+        img.onerror = ng; img.src = rd.result;
+      };
+      rd.onerror = ng; rd.readAsDataURL(file);
+    });
+  }
+  // 送り先は自分の Google（Apps Script）。Content-Type を付けないので、そのまま届く
   function send(form) {
     var said = form.querySelector(".said"), go = form.querySelector("[type=submit]"), f = new FormData(form), kind = form.dataset.form, c = data.contact || {};
     if (f.get("botcheck")) return;
-    if (!c.url || !c.key) { said.className = "said bad"; said.textContent = "送り先を準備しています。もう少し待ってください。"; return; }
-    var row = { kind: kind, body: String(f.get("message") || "").trim() };
+    if (!c.gas) { said.className = "said bad"; said.textContent = "送り先を準備しています。もう少し待ってください。"; return; }
+    var row = { action: "send", kind: kind, body: String(f.get("message") || "").trim() };
     if (!row.body) return;
     if (kind === "contact") { row.subject = String(f.get("subject") || "").trim(); row.reply_email = String(f.get("email") || "").trim(); }
     else if (f.get("log")) row.info = about();
-    var auth = /^eyJ/.test(c.key) ? { apikey: c.key, Authorization: "Bearer " + c.key } : { apikey: c.key }, files = form._files || [], folder = uuid();
-    go.disabled = true; said.className = "said"; said.textContent = files.length ? "画像を送っています…" : "送っています…";
-    Promise.all(files.map(function (x, i) {
-      var path = folder + "/" + (i + 1) + "." + (x.file.type.split("/")[1] || "png").replace("jpeg", "jpg");
-      return fetch(c.url + "/storage/v1/object/shots/" + path, { method: "POST", headers: Object.assign({ "Content-Type": x.file.type, "x-upsert": "false" }, auth), body: x.file })
-        .then(function (r) { if (!r.ok) throw 0; return path; });
-    })).then(function (paths) {
-      if (paths.length) row.shots = paths;
-      said.textContent = "送っています…";
-      return fetch(c.url + "/rest/v1/messages", { method: "POST", headers: Object.assign({ "Content-Type": "application/json", Prefer: "return=minimal" }, auth), body: JSON.stringify(row) });
-    }).then(function (r) {
-      if (!r.ok) throw 0;
+    var files = form._files || [];
+    go.disabled = true; said.className = "said"; said.textContent = "送っています…";
+    Promise.all(files.map(function (x) { return shrink(x.file); })).then(function (shots) {
+      if (shots.length) row.shots = shots;
+      return fetch(c.gas, { method: "POST", body: JSON.stringify(row) });
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j.error) throw new Error(j.error);
       var box = form.closest(".box");
       box.innerHTML = '<button class="x" data-close aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h3>送信しました</h3><p>' + (kind === "contact" ? "返事まで少し待ってください。" : "ありがとうございます。いただいた内容は、これからの更新に使います。") + '</p><div class="two"><button class="btn" data-close>閉じる</button></div>';
       box.querySelector(".btn").focus();
-    }).catch(function () { said.className = "said bad"; said.textContent = "送れませんでした。インターネットを確かめて、もう一度押してください。"; go.disabled = false; });
+    }).catch(function (e) { said.className = "said bad"; said.textContent = e && e.message && !/fetch|JSON|Load/i.test(e.message) ? e.message : "送れませんでした。インターネットを確かめて、もう一度押してください。"; go.disabled = false; });
   }
 
   var pages = {
@@ -132,6 +143,12 @@
         '<section class="block"><h2>友だちと遊ぶには</h2><ol class="steps">' + g.friends.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ol></section>" +
         '<section class="block"><h2>更新</h2>' + g.updates.map(function (u) { return update(g, u); }).join("") + "</section></div>" + progress(g) +
         '<section class="block"><h2>操作</h2><div class="keys">' + g.keys.map(function (k) { return "<div><kbd>" + esc(k[0]) + "</kbd><span>" + esc(k[1]) + "</span></div>"; }).join("") + '</div></section><section class="block half"><div><h2>必要なもの</h2><dl>' + g.needs.map(function (n) { return "<dt>" + esc(n[0]) + "</dt><dd>" + esc(n[1]) + "</dd>"; }).join("") + "</dl></div></section>";
+    },
+    // ヘルプ：よくある質問（押すと答えが開く）と、お問い合わせ
+    help: function () {
+      return '<h1 class="title">ヘルプ</h1><p class="text">よくある質問です。質問を押すと、答えが開きます。</p><div class="qa help-list">' +
+        data.help.map(function (q) { return "<details><summary>" + esc(q[0]) + "</summary><p>" + esc(q[1]) + "</p></details>"; }).join("") + "</div>" +
+        '<section class="ask-card"><div><h2>解決しないときは</h2><p class="text">お問い合わせから送ってください。入れてもらったメールアドレスに、返事をします。</p></div><div class="two"><button class="btn quiet" data-fb>フィードバックを送信</button><button class="btn" data-ask>お問い合わせ</button></div></section>';
     },
     updates: function () {
       var all = []; data.games.forEach(function (g) { g.updates.forEach(function (u) { all.push([g, u]); }); });

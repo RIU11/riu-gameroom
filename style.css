@@ -258,3 +258,26 @@ form .btn[disabled]{opacity:.5;cursor:default}
 @media(max-width:520px){.box{padding:26px 18px 20px;border-radius:12px}.box h3{font-size:21px}.box .two .btn{flex:1;min-width:0}}
 .box .attach{margin-top:0;color:var(--text)}.box .toggle{color:var(--text)}
 @media(max-width:520px){.drop span{display:none}}
+
+/* ヘルプの画面 */
+.help-go{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--panel);border-radius:6px;padding:28px 30px;transition:background .12s}
+.help-go:hover{background:var(--lift)}
+.help-go span{display:flex;flex-direction:column}
+.help-go b{font-size:24px;font-weight:900;line-height:1.35}
+.help-go small{color:var(--soft);font-size:14px}
+.help-go i{font-style:normal;font-size:40px;line-height:1;color:var(--soft)}
+.help-list{max-width:860px;margin-top:22px;border-bottom:1px solid var(--line)}
+.help-list summary{font-size:17px;padding:18px 0;cursor:pointer;list-style:none}
+.help-list summary::-webkit-details-marker{display:none}
+.help-list p{font-size:16px;max-width:70ch;padding-bottom:20px}
+.ask-card{max-width:860px;margin-top:44px;background:var(--panel);border-radius:6px;padding:26px 30px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.ask-card h2{margin-bottom:4px}
+.ask-card .two{display:flex;gap:10px;flex-wrap:wrap}
+.ask-card .btn{background:var(--text);color:var(--ink);font-weight:900;padding:10px 24px;border-radius:6px}
+.ask-card .btn.quiet{background:var(--lift);color:var(--text)}
+.ask-card .btn:hover{filter:brightness(.92)}
+@media(max-width:900px){.help-go{padding:22px 20px}.ask-card{padding:22px 20px}.ask-card .two{width:100%}.ask-card .btn{flex:1}}
+@media(max-width:480px){.ask{display:none}}
+.fb .btn{display:inline-block;background:var(--text);color:var(--ink);font-weight:900;padding:10px 24px;border-radius:6px}
+.fb .btn:hover{filter:brightness(.92)}
+@media(max-width:520px){.ask-card .two{flex-direction:column}.ask-card .btn{white-space:nowrap}}
