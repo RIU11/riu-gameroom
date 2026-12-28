@@ -44,9 +44,14 @@
   var TRAP = '<input class="trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">';
   var CLIP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5 12.4 20a5.5 5.5 0 0 1-7.8-7.8l8.9-8.9a3.7 3.7 0 0 1 5.2 5.2l-8.9 8.9a1.8 1.8 0 0 1-2.6-2.6L15.5 7"/></svg>';
   var SHOTS = 3, SHOT_MB = 5, SHOT_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
-  function below() {
-    return '<div class="more-area"><section class="fb" id="feedback"><h2>フィードバック</h2><p class="text">遊んだ感想、不具合、ほしい機能を教えてください。スクリーンショットも付けられます。</p><button class="btn" data-fb>フィードバックを送信</button></section>' +
-      '<a class="help-go" href="#/help"><span><b>ヘルプ</b><small>よくある質問・お問い合わせ</small></span><i>›</i></a></div>';
+  // いちばん下：ロゴと、ゲーム・サイト・サポートの3列のリンクだけ
+  function foot() {
+    var col = function (h, links) { return "<div><h2>" + h + "</h2><ul>" + links.map(function (l) { return "<li>" + l + "</li>"; }).join("") + "</ul></div>"; };
+    document.querySelector("footer").innerHTML = '<div class="foot"><a class="brand" href="#/"><b>RIU</b><span>のゲーム制作部屋</span></a><div class="foot-cols">' +
+      col("ゲーム", data.games.map(function (g) { return '<a href="#/game/' + g.id + '">' + esc(g.title) + "</a>"; })) +
+      col("サイト", ['<a href="#/">ゲーム一覧</a>', '<a href="#/updates">更新</a>', '<a href="#/diary">制作日誌</a>', '<button data-get="">ランチャーをダウンロード</button>']) +
+      col("サポート", ['<a href="#/help">ヘルプ</a>', "<button data-fb>フィードバックを送信</button>", "<button data-ask>お問い合わせ</button>"]) +
+      '</div><p class="copy">© ' + new Date().getFullYear() + " RIU</p></div>";
   }
   function feedback() {
     var d = dialog('<h3>フィードバックを送信</h3><form data-form="feedback"><textarea name="message" rows="6" maxlength="4000" required placeholder="不具合の報告、ほしい機能、感想など。できるだけくわしく教えてください。"></textarea>' +
@@ -137,7 +142,7 @@
     "": function () {
       return '<div class="panels" style="--n:' + Math.min(3, data.games.length) + '">' + data.games.map(function (g) {
         return '<a class="panel" href="#/game/' + g.id + '"' + paint(g) + '><img src="' + file(g, "hero.jpg") + '" alt=""><div><h1>' + esc(g.title) + "</h1><p>" + esc(g.kind) + '</p><span class="open">くわしく見る ›</span></div></a>';
-      }).join("") + "</div>" + (data.games.length > 3 ? '<button class="side-go" data-side="-1" aria-label="前のゲーム">‹</button><button class="side-go next" data-side="1" aria-label="次のゲーム">›</button>' : "") + below();
+      }).join("") + "</div>" + (data.games.length > 3 ? '<button class="side-go" data-side="-1" aria-label="前のゲーム">‹</button><button class="side-go next" data-side="1" aria-label="次のゲーム">›</button>' : "");
     },
     game: function (id) {
       var g = game(id); if (!g) return '<p class="empty">そのゲームは見つかりません。<a class="more" href="#/">ゲームの一覧へ</a></p>';
@@ -189,5 +194,5 @@
   window.addEventListener("hashchange", function () { shot = 0; draw(); });
 
   function load() { return fetch("data/games.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) { data = d; }); }
-  load().then(function () { draw(); window.TTAnnounce.checkAndShow(); }).catch(function () { page.innerHTML = '<p class="empty">読みこめませんでした。インターネットを確かめて、もう一度開いてください。</p>'; });
+  load().then(function () { draw(); foot(); window.TTAnnounce.checkAndShow(); }).catch(function () { page.innerHTML = '<p class="empty">読みこめませんでした。インターネットを確かめて、もう一度開いてください。</p>'; });
 })();

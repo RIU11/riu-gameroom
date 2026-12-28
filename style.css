@@ -281,3 +281,15 @@ form .btn[disabled]{opacity:.5;cursor:default}
 .fb .btn{display:inline-block;background:var(--text);color:var(--ink);font-weight:900;padding:10px 24px;border-radius:6px}
 .fb .btn:hover{filter:brightness(.92)}
 @media(max-width:520px){.ask-card .two{flex-direction:column}.ask-card .btn{white-space:nowrap}}
+
+/* いちばん下（ロゴと3列のリンク。シンプルに） */
+footer{display:block;padding:0}
+.foot{max-width:1288px;margin:0 auto;padding:44px 24px 28px}
+.foot .brand{padding:0 0 26px;border-bottom:1px solid var(--line);display:flex;color:var(--text)}
+.foot-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;padding:30px 0 36px;border-bottom:1px solid var(--line)}
+.foot h2{font-size:17px;font-weight:900;color:var(--text);margin:0 0 14px}
+.foot ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.foot li a,.foot li button{color:var(--soft);font-size:14px;font-weight:500;padding:0;text-align:left}
+.foot li a:hover,.foot li button:hover{color:var(--text)}
+.foot .copy{color:var(--soft);font-size:13px;padding-top:18px}
+@media(max-width:700px){.foot{padding:32px 16px 22px}.foot-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 20px}}
