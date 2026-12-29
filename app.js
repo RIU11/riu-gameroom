@@ -35,8 +35,18 @@
     function list(kind, name, items) { return '<div class="' + kind + '"><h3>' + name + "</h3><ul>" + items.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></div>"; }
     return '<section class="cols"' + paint(g) + "><h2>" + esc(g.title) + " の進みぐあい</h2>" + list("done", "できた", g.progress.done) + list("now", "今していること", g.progress.now) + list("next", "考えていること", g.progress.next) + "</section>";
   }
+  // 次のアップデートの予定。upcoming = { date: "2027-01-05", time: "17:00", items: [{ game: "id", text: "…" }] }
+  function infoPage() {
+    var u = data.upcoming, items = u && u.items ? u.items.filter(function (x) { return game(x.game) && x.text; }) : [];
+    var head = '<h1 class="title">情報</h1><p class="text">次のアップデートで入る内容です。</p>';
+    if (!u || !u.date || !items.length) return head + '<p class="empty">次のアップデートの予定は、まだありません。</p>';
+    var p = u.date.split("-"), w = "日月火水木金土"[new Date(+p[0], +p[1] - 1, +p[2]).getDay()];
+    return head + '<p class="when">アップデート予定：' + p[0] + "年" + +p[1] + "月" + +p[2] + "日（" + w + "）" + esc(u.time || "") + "</p>" + data.games.filter(function (g) { return items.some(function (x) { return x.game === g.id; }); }).map(function (g) {
+      return '<article class="log"' + paint(g) + '><div><a class="gn" href="#/game/' + g.id + '">' + esc(g.title) + '</a></div><div><ul>' + items.filter(function (x) { return x.game === g.id; }).map(function (x) { return "<li>" + esc(x.text) + "</li>"; }).join("") + "</ul></div></article>";
+    }).join("");
+  }
   function update(g, u, named) {
-    return '<article class="log"' + paint(g) + '><div><span class="v">' + esc(u.version) + "</span>" + day(u.date) + "</div><div><h3>" + (named ? '<a href="#/game/' + g.id + '">' + esc(g.title) + "</a>　" : "") + esc(u.title) + "</h3><ul>" + u.items.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></div></article>";
+    return '<article class="log"' + paint(g) + '><div>' + (named ? '<a class="gn" href="#/game/' + g.id + '">' + esc(g.title) + "</a>" : "") + '<span class="v">' + esc(u.version) + "</span>" + day(u.date) + "</div><div><h3>" + esc(u.title) + "</h3><ul>" + u.items.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></div></article>";
   }
   // ---------------------------------------------------------------- ヘルプ・お問い合わせ（感想・不具合・質問は全部ここ。メールアドレスは必ず要る）
 
@@ -49,7 +59,7 @@
     var col = function (h, links) { return "<div><h2>" + h + "</h2><ul>" + links.map(function (l) { return "<li>" + l + "</li>"; }).join("") + "</ul></div>"; };
     document.querySelector("footer").innerHTML = '<div class="foot"><a class="brand" href="#/"><b>RIU</b><span>のゲーム制作部屋</span></a><div class="foot-cols">' +
       col("ゲーム", data.games.map(function (g) { return '<a href="#/game/' + g.id + '">' + esc(g.title) + "</a>"; })) +
-      col("サイト", ['<a href="#/">ゲーム一覧</a>', '<a href="#/updates">更新</a>', '<a href="#/diary">制作日誌</a>', '<button data-get="">ランチャーをダウンロード</button>']) +
+      col("サイト", ['<a href="#/">ゲーム一覧</a>', '<a href="#/updates">更新</a>', '<a href="#/diary">制作日誌</a>', '<a href="#/info">情報</a>', '<button data-get="">ランチャーをダウンロード</button>']) +
       col("サポート", ['<a href="#/help">ヘルプ</a>', "<button data-ask>お問い合わせ</button>"]) +
       '</div><p class="copy">© ' + new Date().getFullYear() + " RIU</p></div>";
   }
@@ -155,9 +165,11 @@
     // アカウント（ログイン・フレンド）と、ランチャーの Google ログインの中つぎ。中身は account.js
     account: function () { return window.RIUSiteAccount ? window.RIUSiteAccount.page() : '<p class="empty">読みこんでいます…</p>'; },
     link: function () { return window.RIUSiteAccount ? window.RIUSiteAccount.page() : '<p class="empty">読みこんでいます…</p>'; },
+    // 情報：次のアップデートで入る内容。アップデートされたら games.json の upcoming を消す
+    info: function () { return infoPage(); },
     updates: function () {
       var all = []; data.games.forEach(function (g) { g.updates.forEach(function (u) { all.push([g, u]); }); });
-      all.sort(function (a, b) { return a[1].date < b[1].date ? 1 : -1; });
+      all.forEach(function (x, i) { x.i = i; }); all.sort(function (a, b) { return a[1].date === b[1].date ? a.i - b.i : a[1].date < b[1].date ? 1 : -1; });
       return '<h1 class="title">更新</h1><p class="text">ゲームの新しい版で変わったこと。</p>' + all.map(function (x) { return update(x[0], x[1], true); }).join("");
     },
     diary: function () {
@@ -193,7 +205,8 @@
   document.addEventListener("submit", function (e) { var f = e.target.closest("[data-form]"); if (f) { e.preventDefault(); send(f); } });
   window.addEventListener("hashchange", function () { shot = 0; draw(); });
 
-  function load() { return fetch("data/games.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) { data = d; window.RIUSiteData = d; window.dispatchEvent(new Event("riu-data")); }); }
+  function vsort(d) { function n(v) { return String(v).split(".").map(Number); } d.games.forEach(function (g) { g.updates.sort(function (a, b) { var x = n(a.version), y = n(b.version); for (var i = 0; i < 4; i++) { var c = (y[i] || 0) - (x[i] || 0); if (c) return c; } return 0; }); }); return d; }
+  function load() { return fetch("data/games.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) { data = vsort(d); window.RIUSiteData = d; window.dispatchEvent(new Event("riu-data")); }); }
   load().then(function () { draw(); foot(); window.TTAnnounce.checkAndShow(); }).catch(function () { page.innerHTML = '<p class="empty">読みこめませんでした。インターネットを確かめて、もう一度開いてください。</p>'; });
 
   // 最初の画面を横に送ったとき、いま何枚目かを点で知らせる（スクロールは泡立たないので、捕まえる側で受ける）
