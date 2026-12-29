@@ -131,11 +131,11 @@
       "latest" : {
         "date" : "2026-12-29",
         "exe" : "SPEEDShooter.exe",
-        "file" : "https://github.com/RIU11/riu-gameroom/releases/download/speedshooter-0.2.1/speedshooter-0.2.1.zip",
+        "file" : "https://github.com/RIU11/riu-gameroom/releases/download/speedshooter-0.2.2/speedshooter-0.2.2.zip",
         "folder" : "SPEEDShooter",
-        "sha256" : "f2876e7ad178e73eca5336f82e3f8102659c8fbccfd8b193c05a32eca8642cee",
-        "size" : 123525605,
-        "version" : "0.2.1"
+        "sha256" : "a0a412d715625af0bacab9504a946f746c75f23e355c6d34f3813277bdf2ea1b",
+        "size" : 123525770,
+        "version" : "0.2.2"
       },
       "lead" : "4つのステージで、4対4で撃ち合うシューティングゲーム。武器を1つ選び、パーツで自分の形に仕上げて戦います。1人でAIと、または友だちと集まって遊べます。",
       "needs" : [
@@ -239,6 +239,16 @@
       "stage" : "制作中・遊べます",
       "title" : "SPEEDShooter",
       "updates" : [
+        {
+          "date" : "2026-12-29",
+          "items" : [
+            "頭に当てても、胴体と同じダメージになっていたのを直しました",
+            "ヘッドショットのダメージは、パルスライフルが1.25倍、ショットガンとレールガンが2.5倍です",
+            "友だちと遊ぶときは、2人とも新しくしてください。0.2.0・0.2.1 のままの人は、ヘッドショットが効きません"
+          ],
+          "title" : "ヘッドショットを直しました",
+          "version" : "0.2.2"
+        },
         {
           "date" : "2026-12-29",
           "items" : [
