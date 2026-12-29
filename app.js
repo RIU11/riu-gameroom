@@ -38,7 +38,7 @@
   function update(g, u, named) {
     return '<article class="log"' + paint(g) + '><div><span class="v">' + esc(u.version) + "</span>" + day(u.date) + "</div><div><h3>" + (named ? '<a href="#/game/' + g.id + '">' + esc(g.title) + "</a>　" : "") + esc(u.title) + "</h3><ul>" + u.items.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></div></article>";
   }
-  // ---------------------------------------------------------------- フィードバック・ヘルプ・お問い合わせ
+  // ---------------------------------------------------------------- ヘルプ・お問い合わせ（感想・不具合・質問は全部ここ。メールアドレスは必ず要る）
 
   function field(label, html, note) { return '<label class="f"><span>' + label + (note ? "<small>" + note + "</small>" : "") + "</span>" + html + "</label>"; }
   var TRAP = '<input class="trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">';
@@ -50,19 +50,20 @@
     document.querySelector("footer").innerHTML = '<div class="foot"><a class="brand" href="#/"><b>RIU</b><span>のゲーム制作部屋</span></a><div class="foot-cols">' +
       col("ゲーム", data.games.map(function (g) { return '<a href="#/game/' + g.id + '">' + esc(g.title) + "</a>"; })) +
       col("サイト", ['<a href="#/">ゲーム一覧</a>', '<a href="#/updates">更新</a>', '<a href="#/diary">制作日誌</a>', '<button data-get="">ランチャーをダウンロード</button>']) +
-      col("サポート", ['<a href="#/help">ヘルプ</a>', "<button data-fb>フィードバックを送信</button>", "<button data-ask>お問い合わせ</button>"]) +
+      col("サポート", ['<a href="#/help">ヘルプ</a>', "<button data-ask>お問い合わせ</button>"]) +
       '</div><p class="copy">© ' + new Date().getFullYear() + " RIU</p></div>";
   }
-  function feedback() {
-    var d = dialog('<h3>フィードバックを送信</h3><form data-form="feedback"><textarea name="message" rows="6" maxlength="4000" required placeholder="不具合の報告、ほしい機能、感想など。できるだけくわしく教えてください。"></textarea>' +
-      '<p class="warn"><i>!</i>フィードバックやスクリーンショットに、名前、住所、パスワードなどの個人情報を入れないでください。</p>' +
+  function ask() {
+    var d = dialog('<h3>お問い合わせ</h3><form data-form="contact"><textarea aria-label="内容" name="message" rows="6" maxlength="4000" required placeholder="質問、不具合の報告、ほしい機能、感想など。できるだけくわしく教えてください。"></textarea>' +
+      '<p class="warn"><i>!</i>本文やスクリーンショットに、名前、住所、パスワードなどの個人情報を入れないでください。</p>' +
+      field("返信用のメールアドレス", '<input type="email" name="email" required autocomplete="email" maxlength="200" placeholder="例：name@example.com">', "必須") +
       '<div class="drop"><label class="attach">' + CLIP + '<input type="file" accept="' + SHOT_TYPES.join(",") + '" multiple>スクリーンショットを添付</label><span>またはここにドラッグ</span></div><div class="thumbs"></div>' +
       '<label class="toggle"><input type="checkbox" name="log" checked><span class="sw"></span><span>環境の情報を送る<small>ブラウザー・OS・画面の大きさ</small></span></label>' +
-      '<p class="note">入力した情報は「RIUのゲーム制作部屋」に送信されます</p>' + TRAP +
+      '<p class="note">入力した情報は「RIUのゲーム制作部屋」に送信されます。メールアドレスは、返事をするときだけに使います。</p>' + TRAP +
       '<div class="two"><button class="btn quiet" type="button" data-close>キャンセル</button><button class="btn" type="submit" disabled>送信</button></div><p class="said" role="status"></p></form>');
     var form = d.querySelector("form"), box = d.querySelector(".box"), thumbs = d.querySelector(".thumbs"), go = form.querySelector("[type=submit]"), said = form.querySelector(".said");
     form._files = [];
-    function ready() { go.disabled = !form.message.value.trim(); }
+    function ready() { go.disabled = !(form.message.value.trim() && MAIL.test(form.email.value.trim())); } // 内容とメールアドレスの両方がうまるまで、送信は押せない
     function show() {
       thumbs.innerHTML = form._files.map(function (f, i) { return '<figure><img src="' + f.url + '" alt=""><button type="button" data-drop-shot="' + i + '" aria-label="外す">×</button></figure>'; }).join("");
     }
@@ -75,7 +76,7 @@
       });
       show();
     }
-    form.message.addEventListener("input", ready);
+    form.addEventListener("input", ready);
     form.querySelector("input[type=file]").addEventListener("change", function (e) { add(e.target.files); e.target.value = ""; });
     thumbs.addEventListener("click", function (e) { var b = e.target.closest("[data-drop-shot]"); if (!b) return; var f = form._files.splice(+b.dataset.dropShot, 1)[0]; URL.revokeObjectURL(f.url); show(); });
     box.addEventListener("dragover", function (e) { e.preventDefault(); box.classList.add("over"); });
@@ -83,16 +84,7 @@
     box.addEventListener("drop", function (e) { e.preventDefault(); box.classList.remove("over"); add(e.dataTransfer.files); });
     box.addEventListener("paste", function (e) { var f = [].filter.call(e.clipboardData.files || [], function (x) { return /^image\//.test(x.type); }); if (f.length) add(f); });
   }
-  function ask() {
-    var d = dialog('<h3>お問い合わせ</h3><form data-form="contact">' +
-      field("用件", '<input name="subject" required maxlength="120" placeholder="例：ダウンロードできない">') + field("本文", '<textarea name="message" rows="6" required maxlength="4000"></textarea>') +
-      field("返信用のメールアドレス", '<input type="email" name="email" required autocomplete="email" maxlength="200">') +
-      '<p class="note">返事は、入れてもらったメールアドレスに送ります。メールアドレスは、返事をするときだけに使います。</p>' + TRAP +
-      '<div class="two"><button class="btn quiet" type="button" data-close>キャンセル</button><button class="btn" type="submit" disabled>送信</button></div><p class="said" role="status"></p></form>');
-    // 用件・本文・メールアドレスが全部うまるまで、送信は押せない
-    var form = d.querySelector("form"), go = form.querySelector("[type=submit]");
-    form.addEventListener("input", function () { go.disabled = !(form.subject.value.trim() && form.message.value.trim() && MAIL.test(form.email.value.trim())); });
-  }
+
   var MAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
   function about() {
     return { page: location.href, browser: navigator.userAgent, language: navigator.language, screen: screen.width + "×" + screen.height, window: innerWidth + "×" + innerHeight, scale: devicePixelRatio, timezone: (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || "", site: (document.querySelector('script[src^="app.js"]') || {}).src || "" };
@@ -122,8 +114,8 @@
     if (!c.gas) { said.className = "said bad"; said.textContent = "送り先を準備しています。もう少し待ってください。"; return; }
     var row = { action: "send", kind: kind, body: String(f.get("message") || "").trim() };
     if (!row.body) return;
-    if (kind === "contact") { row.subject = String(f.get("subject") || "").trim(); row.reply_email = String(f.get("email") || "").trim(); if (!row.subject || !MAIL.test(row.reply_email)) return; }
-    else if (f.get("log")) row.info = about();
+    row.reply_email = String(f.get("email") || "").trim(); if (!MAIL.test(row.reply_email)) return;
+    if (f.get("log")) row.info = about();
     var files = form._files || [];
     go.disabled = true; said.className = "said"; said.textContent = "送っています…";
     Promise.all(files.map(function (x) { return shrink(x.file); })).then(function (shots) {
@@ -132,7 +124,7 @@
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (j.error) throw new Error(j.error);
       var box = form.closest(".box");
-      box.innerHTML = '<button class="x" data-close aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h3>送信しました</h3><p>' + (kind === "contact" ? "返事まで少し待ってください。" : "ありがとうございます。いただいた内容は、これからの更新に使います。") + '</p><div class="two"><button class="btn" data-close>閉じる</button></div>';
+      box.innerHTML = '<button class="x" data-close aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h3>送信しました</h3><p>' + "ありがとうございます。返事をするときは、入れてもらったメールアドレスに送ります。" + '</p><div class="two"><button class="btn" data-close>閉じる</button></div>';
       box.querySelector(".btn").focus();
     }).catch(function (e) { said.className = "said bad"; said.textContent = e && e.message && !/fetch|JSON|Load/i.test(e.message) ? e.message : "送れませんでした。インターネットを確かめて、もう一度押してください。"; go.disabled = false; });
   }
@@ -158,7 +150,7 @@
     help: function () {
       return '<h1 class="title">ヘルプ</h1><p class="text">よくある質問です。質問を押すと、答えが開きます。</p><div class="qa help-list">' +
         data.help.map(function (q) { return "<details><summary>" + esc(q[0]) + "</summary><p>" + esc(q[1]) + "</p></details>"; }).join("") + "</div>" +
-        '<section class="ask-card"><div><h2>解決しないときは</h2><p class="text">お問い合わせから送ってください。入れてもらったメールアドレスに、返事をします。</p></div><div class="two"><button class="btn quiet" data-fb>フィードバックを送信</button><button class="btn" data-ask>お問い合わせ</button></div></section>';
+        '<section class="ask-card"><div><h2>解決しないときは</h2><p class="text">お問い合わせから送ってください。入れてもらったメールアドレスに、返事をします。</p></div><div class="two"><button class="btn" data-ask>お問い合わせ</button></div></section>';
     },
     // アカウント（ログイン・フレンド）と、ランチャーの Google ログインの中つぎ。中身は account.js
     account: function () { return window.RIUSiteAccount ? window.RIUSiteAccount.page() : '<p class="empty">読みこんでいます…</p>'; },
@@ -186,7 +178,6 @@
     var b = e.target.closest("[data-get]"), side = e.target.closest("[data-side]"), s = e.target.closest("[data-shot]");
     if (b) download(game(b.dataset.get));
     if (e.target.closest("[data-ask]")) ask();
-    if (e.target.closest("[data-fb]")) feedback();
     if (side) {
       var row = document.querySelector(".panels"), w = row.firstChild.offsetWidth, n = row.children.length;
       if (Math.round(row.clientWidth / w) <= 1) { var at = (Math.round(row.scrollLeft / w) + +side.dataset.side + n) % n; row.scrollTo({ left: at * w, behavior: "smooth" }); } // 1つずつ見せるとき（スマホ）は、さいごの次は最初にもどる
