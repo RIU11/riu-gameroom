@@ -424,10 +424,6 @@
         [
           "空き容量",
           "約300MB"
-        ],
-        [
-          "対応コントローラー",
-          "PlayStation"
         ]
       ],
       "points" : [
@@ -569,8 +565,8 @@
   "launcher" : {
     "file" : "download/RIUGames.exe",
     "setup" : "download/RIU-Game-Launcher-Setup.zip",
-    "sha256" : "c316a705f92417b9f02a749b0698dc0fdd2e4ad0b863fc93a4df5738eacd5342",
-    "size" : 1124352,
+    "sha256" : "b8773037f54c821dc2233f3629a6e3513f246436fce45c29ac236f7c1c4301b9",
+    "size" : 1125376,
     "version" : "1.5.0"
   }
 }

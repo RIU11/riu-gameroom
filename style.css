@@ -347,3 +347,5 @@ footer{display:block;padding:0}
 #acc .text{color:var(--soft)}
 #acc form .btn{margin-top:6px}
 #acc .two{justify-content:flex-start}
+
+dl .ctl{grid-column:1/-1;text-align:left;font-weight:900}
