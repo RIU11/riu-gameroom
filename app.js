@@ -142,12 +142,13 @@
     "": function () {
       return '<div class="panels" style="--n:' + Math.min(3, data.games.length) + '">' + data.games.map(function (g) {
         return '<a class="panel" href="#/game/' + g.id + '"' + paint(g) + '><img src="' + file(g, "hero.jpg") + '" alt=""><div><h1>' + esc(g.title) + "</h1><p>" + esc(g.kind) + '</p><span class="open">くわしく見る ›</span></div></a>';
-      }).join("") + "</div>" + (data.games.length > 3 ? '<button class="side-go" data-side="-1" aria-label="前のゲーム">‹</button><button class="side-go next" data-side="1" aria-label="次のゲーム">›</button>' : "");
+      }).join("") + "</div>" + (data.games.length > 1 ? '<button class="side-go' + (data.games.length > 3 ? "" : " few") + '" data-side="-1" aria-label="前のゲーム">‹</button><button class="side-go next' + (data.games.length > 3 ? "" : " few") + '" data-side="1" aria-label="次のゲーム">›</button>' +
+        '<div class="pdots" aria-label="ゲームの切りかえ">' + data.games.map(function (g, i) { return '<button data-pdot="' + i + '" class="' + (i ? "" : "on") + '" aria-label="' + esc(g.title) + '（' + (i + 1) + "/" + data.games.length + '）"></button>'; }).join("") + "</div>" : "");
     },
     game: function (id) {
       var g = game(id); if (!g) return '<p class="empty">そのゲームは見つかりません。<a class="more" href="#/">ゲームの一覧へ</a></p>';
       var pics = [["hero.jpg", g.title]].concat(g.shots); shot = Math.min(shot, pics.length - 1);
-      return '<a class="back" href="#/">ゲームの一覧へもどる</a><div' + paint(g) + '><div class="top"><img src="' + file(g, "icon.png") + '" alt=""><div><h1>' + esc(g.title) + '</h1><span class="kind">' + esc(g.kind) + '</span></div></div><div class="detail"><div><img class="big" id="big" src="' + file(g, pics[shot][0]) + '" alt="' + esc(pics[shot][1]) + '"><p class="cap" id="cap">' + esc(pics[shot][1]) + '</p><div class="strip">' + pics.map(function (p, i) { return '<button data-shot="' + i + '" class="' + (i === shot ? "on" : "") + '" aria-label="' + esc(p[1]) + '"><img src="' + file(g, p[0]) + '" alt=""></button>'; }).join("") + '</div></div><aside class="buy"><img src="' + file(g, "thumb.jpg") + '" alt="">' + slot(g) + '<div class="in"><p>' + esc(g.lead) + "</p><dl><dt>新しい版</dt><dd>" + esc(g.latest.version) + "</dd><dt>出した日</dt><dd>" + day(g.latest.date) + "</dd><dt>作った人</dt><dd>RIU</dd></dl></div></aside></div>" +
+      return '<a class="back" href="#/">ゲームの一覧へもどる</a><div' + paint(g) + '><div class="top"><img src="' + file(g, "icon.png") + '" alt=""><div><h1>' + esc(g.title) + '</h1><span class="kind">' + esc(g.kind) + '</span></div></div><div class="detail"><div><img class="big" id="big" src="' + file(g, pics[shot][0]) + '" alt="' + esc(pics[shot][1]) + '"><p class="cap" id="cap">' + esc(pics[shot][1]) + '</p><div class="strip">' + pics.map(function (p, i) { return '<button data-shot="' + i + '" class="' + (i === shot ? "on" : "") + '" aria-label="' + esc(p[1]) + '"><img src="' + file(g, p[0]) + '" alt=""></button>'; }).join("") + '</div></div><aside class="buy"><img src="' + file(g, "thumb.jpg") + '" alt="">' + slot(g) + '<div class="in"><p>' + esc(g.lead) + "</p><dl><dt>新しい版</dt><dd>" + esc(g.latest.version) + "</dd><dt>出した日</dt><dd>" + day(g.latest.date) + "</dd><dt>作成者</dt><dd>RIU</dd></dl></div></aside></div>" +
         '<section class="block points">' + g.points.map(function (p) { return "<div><h3>" + esc(p[0]) + "</h3><p>" + esc(p[1]) + "</p></div>"; }).join("") + "</section>" +
         (g.friends && g.friends.length ? '<section class="block"><h2>友だちと遊ぶには</h2><ol class="steps">' + g.friends.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ol></section>" : "") +
         '<section class="block"><h2>更新</h2>' + g.updates.map(function (u) { return update(g, u); }).join("") + "</section></div>" + progress(g) +
@@ -186,7 +187,12 @@
     if (b) download(game(b.dataset.get));
     if (e.target.closest("[data-ask]")) ask();
     if (e.target.closest("[data-fb]")) feedback();
-    if (side) { var row = document.querySelector(".panels"); row.scrollBy({ left: side.dataset.side * row.firstChild.offsetWidth, behavior: "smooth" }); }
+    if (side) {
+      var row = document.querySelector(".panels"), w = row.firstChild.offsetWidth, n = row.children.length;
+      if (Math.round(row.clientWidth / w) <= 1) { var at = (Math.round(row.scrollLeft / w) + +side.dataset.side + n) % n; row.scrollTo({ left: at * w, behavior: "smooth" }); } // 1つずつ見せるとき（スマホ）は、さいごの次は最初にもどる
+      else row.scrollBy({ left: side.dataset.side * w, behavior: "smooth" });
+    }
+    var pd = e.target.closest("[data-pdot]"); if (pd) { var rw = document.querySelector(".panels"); rw.scrollTo({ left: pd.dataset.pdot * rw.firstChild.offsetWidth, behavior: "smooth" }); }
     if (s) {
       shot = +s.dataset.shot; var g = game(route()[1]), p = shot ? g.shots[shot - 1] : ["hero.jpg", g.title], big = document.getElementById("big");
       big.src = file(g, p[0]); big.alt = p[1]; document.getElementById("cap").textContent = p[1];
@@ -198,4 +204,11 @@
 
   function load() { return fetch("data/games.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) { data = d; window.RIUSiteData = d; window.dispatchEvent(new Event("riu-data")); }); }
   load().then(function () { draw(); foot(); window.TTAnnounce.checkAndShow(); }).catch(function () { page.innerHTML = '<p class="empty">読みこめませんでした。インターネットを確かめて、もう一度開いてください。</p>'; });
+
+  // 最初の画面を横に送ったとき、いま何枚目かを点で知らせる（スクロールは泡立たないので、捕まえる側で受ける）
+  document.addEventListener("scroll", function (e) {
+    var row = e.target; if (!row || !row.classList || !row.classList.contains("panels")) return;
+    var at = Math.round(row.scrollLeft / row.firstChild.offsetWidth);
+    [].forEach.call(document.querySelectorAll("[data-pdot]"), function (d, i) { d.className = i === at ? "on" : ""; });
+  }, true);
 })();

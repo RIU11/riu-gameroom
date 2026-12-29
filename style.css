@@ -136,6 +136,7 @@ main.wide{max-width:none;padding:0;position:relative;display:grid}
 .panel h1{font:400 clamp(26px,calc(9vw / var(--n)),92px)/1.1 Dela;overflow-wrap:anywhere}
 .panel p{font-weight:900;font-size:18px;margin-top:10px}
 .side-go{position:absolute;left:18px;top:50%;font-size:46px;line-height:1;padding:10px;color:#fffc}.side-go.next{left:auto;right:18px}
+.side-go.few,.pdots{display:none}
 .get{margin-left:auto;background:var(--text);color:var(--ink);font-weight:900;padding:7px 22px;border-radius:5px;white-space:nowrap}
 .get:hover{filter:brightness(.9)}
 .back{display:inline-block;color:var(--soft);font-size:14px;margin-bottom:16px}
@@ -153,9 +154,17 @@ main.wide{max-width:none;padding:0;position:relative;display:grid}
   .panel img{height:auto;aspect-ratio:16/9;flex:none}
   .panel:hover img{transform:none}
   .panel div{position:static;padding:22px 20px 30px;background:none}
-  .panel h1{font-size:clamp(24px,8vw,56px);overflow-wrap:normal;white-space:nowrap}
+  .panel h1{font-size:clamp(22px,6.6vw,56px);overflow-wrap:anywhere;white-space:normal}
   .panel p{font-size:16px;margin-top:6px;color:var(--soft)}
   .panel .open{display:inline-block;align-self:flex-start;margin-top:18px;background:var(--mark);color:var(--ink);font-weight:900;padding:10px 22px;border-radius:4px}
+}
+/* スマホ：横にスワイプできることが分かるように、絵の左右に矢印と、いま何枚目かの点を出す */
+@media(max-width:900px),(max-height:500px){
+  .side-go,.side-go.few{display:grid;place-items:center;top:calc(50vw * 9 / 16);transform:translateY(-50%);width:44px;height:44px;padding:0 0 4px;border-radius:50%;background:#0c0d0e99;color:#fff;font-size:30px;left:10px;z-index:2}
+  .side-go.next{left:auto;right:10px}
+  .pdots{display:flex;position:absolute;left:0;right:0;top:calc(100vw * 9 / 16 - 26px);justify-content:center;gap:9px;pointer-events:none;z-index:2}
+  .pdots button{pointer-events:auto;width:10px;height:10px;border-radius:50%;background:#fff6;box-shadow:0 0 0 1px #0006}
+  .pdots button.on{background:#fff;width:22px;border-radius:5px}
 }
 @media(max-width:520px){.keys{grid-template-columns:minmax(0,1fr)}}
 
