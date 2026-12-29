@@ -95,7 +95,9 @@ kbd{font:900 14px/24px Zen,sans-serif;background:var(--lift);border-radius:3px;p
 .log{display:grid;grid-template-columns:150px minmax(0,1fr);gap:28px;padding:26px 0;border-bottom:1px solid var(--line)}
 .log h3{font-size:20px}
 .log ul{padding-left:1.2em;margin-top:8px}
-.log time,.log .v{display:block;color:var(--soft)}
+.log time,.log .gn{display:block;font-weight:900;color:var(--text);margin-bottom:6px}.log .gn:hover{color:var(--mark)}
+.when{color:#ffd23f;font-weight:900;font-size:20px;margin:18px 0 6px}
+.log .v{display:block;color:var(--soft)}
 .log .v{font:400 22px/1.4 Dela;color:var(--mark)}
 .diary{display:grid;grid-template-columns:150px minmax(0,1fr) 260px;gap:28px;padding:26px 0;border-bottom:1px solid var(--line);align-items:start}
 .diary img{border-radius:3px}
