@@ -38,7 +38,7 @@
   // 次のアップデートの予定。upcoming = { date: "2027-01-05", time: "17:00", items: [{ game: "id", text: "…" }] }
   function infoPage() {
     var u = data.upcoming, items = u && u.items ? u.items.filter(function (x) { return game(x.game) && x.text; }) : [];
-    var head = '<h1 class="title">情報</h1><p class="text">次のアップデートで入る内容です。アップデートされると、ここは空になります。</p>';
+    var head = '<h1 class="title">情報</h1><p class="text">次のアップデートで入る内容です。</p>';
     if (!u || !u.date || !items.length) return head + '<p class="empty">次のアップデートの予定は、まだありません。</p>';
     var p = u.date.split("-"), w = "日月火水木金土"[new Date(+p[0], +p[1] - 1, +p[2]).getDay()];
     return head + '<p class="when">アップデート予定：' + p[0] + "年" + +p[1] + "月" + +p[2] + "日（" + w + "）" + esc(u.time || "") + "</p>" + data.games.filter(function (g) { return items.some(function (x) { return x.game === g.id; }); }).map(function (g) {
