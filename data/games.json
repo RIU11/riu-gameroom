@@ -172,11 +172,11 @@
       "latest" : {
         "date" : "2026-12-30",
         "exe" : "SPEEDShooter.exe",
-        "file" : "https://github.com/RIU11/riu-gameroom/releases/download/speedshooter-0.4.2/speedshooter-0.4.2.zip",
+        "file" : "https://github.com/RIU11/riu-gameroom/releases/download/speedshooter-0.4.3/speedshooter-0.4.3.zip",
         "folder" : "SPEEDShooter",
-        "sha256" : "a65d8b539977eeb32a5afa32e3e3f8af09cc6e0c509fad299b7463e0d323ecf7",
-        "size" : 131076985,
-        "version" : "0.4.2"
+        "sha256" : "f6f637bfb2bd8a39dcafd27f57fac86a80193ae7acd070e920f4bc47c8e10dfd",
+        "size" : 131077944,
+        "version" : "0.4.3"
       },
       "lead" : "4つのステージで、4対4で撃ち合うシューティングゲーム。武器を1つ選び、パーツで自分の形に仕上げて戦います。1人でAIと、または友だちと集まって遊べます。",
       "needs" : [
@@ -272,6 +272,19 @@
       "stage" : "制作中・遊べます",
       "title" : "SPEEDShooter",
       "updates" : [
+        {
+          "date" : "2026-12-30",
+          "items" : [
+            "試合中のメニューに「ロビーに戻る」を足しました。友だちの部屋（パーティー）には入ったままです",
+            "部屋の主が「ロビーに戻る」を押すと、試合が終わって全員いっしょにロビーへ戻ります",
+            "「パーティーから離脱する」と「終了」のボタンを分けました。どれも押すと一度確認が出ます",
+            "試合が終わったあとも、部屋から出ずにロビーへ戻ります",
+            "ロビーで Esc を押すと、メニューが開くようになりました",
+            "友だちと遊ぶときは、全員 0.4.3 にしてください。部屋の主が前の版だと、先に戻った人の体が試合に残ります"
+          ],
+          "title" : "友だちと同じ部屋に居たまま、ロビーに戻れるようにしました",
+          "version" : "0.4.3"
+        },
         {
           "date" : "2026-12-30",
           "items" : [
