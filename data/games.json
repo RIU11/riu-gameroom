@@ -655,22 +655,8 @@
   "launcher" : {
     "file" : "download/RIUGames.exe",
     "setup" : "download/RIU-Game-Launcher-Setup.zip",
-    "sha256" : "de2a16470c96e30970d58c1177a86c65cdeb7089a21309bdba14420a0e1377f4",
-    "size" : 1130496,
-    "version" : "1.6.0"
-  },
-  "upcoming" : {
-    "date" : "2027-01-05",
-    "items" : [
-      {
-        "game" : "speedshooter",
-        "text" : "レールガンの能力「ノーピットラン」を追加します"
-      },
-      {
-        "game" : "speedshooter",
-        "text" : "モジュール「スクラップリロード」を「スクラップサプライ」（予備の弾が20%もどる）に変えます"
-      }
-    ],
-    "time" : "17:00"
+    "sha256" : "b2c5bd6f11a53c23fec32f5e26b7e340d06896f7d356af5940080bfa6a3c90da",
+    "size" : 1131520,
+    "version" : "1.7.0"
   }
 }
