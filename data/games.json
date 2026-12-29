@@ -4,6 +4,13 @@
   },
   "diary" : [
     {
+      "date" : "2026-12-30",
+      "game" : "mpmagnet",
+      "image" : "shot9.jpg",
+      "text" : "メニューの整理と、画面の明るさ・動きの安定化を入れました。ランチャーの「アップデート」から入れられます。",
+      "title" : "MP マグネットポイント 0.1.1"
+    },
+    {
       "date" : "2026-12-29",
       "game" : "mpmagnet",
       "image" : "shot9.jpg",
@@ -418,13 +425,13 @@
       ],
       "kind" : "磁力アクション",
       "latest" : {
-        "date" : "2026-12-29",
+        "date" : "2026-12-30",
         "exe" : "MPMagnetPoint.exe",
-        "file" : "https://github.com/RIU11/riu-gameroom/releases/download/mpmagnet-0.1.0/mpmagnet-0.1.0.zip",
+        "file" : "https://github.com/RIU11/riu-gameroom/releases/download/mpmagnet-0.1.1/mpmagnet-0.1.1.zip",
         "folder" : "MPMagnetPoint",
-        "sha256" : "fb15b3611f08a5a6b20bb297b9d64f86bc5b40c10981f036ae625a0f190d3083",
-        "size" : 93790707,
-        "version" : "0.1.0"
+        "sha256" : "25cec6b0ac4b30e38a6681d5a1a912f1b60add7b3c6d4a9af7873e637f08e07f",
+        "size" : 93790903,
+        "version" : "0.1.1"
       },
       "lead" : "N極とS極を切りかえて戦う、地下の洞窟の3Dアクション。鉄くずを体にまとって身を守り、磁力で敵を引き寄せて魔剣で切る。いまは β版（ためしに遊んでもらう版）です。STAGE 2 までと、ボスラッシュ・ゾンビラッシュが遊べます。",
       "needs" : [
@@ -517,6 +524,17 @@
       "stage" : "β版・遊べます",
       "title" : "MP マグネットポイント β版",
       "updates" : [
+        {
+          "date" : "2026-12-30",
+          "items" : [
+            "メニューの「データを消して最初から」をなくしました",
+            "ポーズメニューの「タイトルにもどる」を「ゲームを終了する」にしました（記録は保存されます）",
+            "たいまつの明かりが歩くと急に出たり消えたりして、画面の明るさがちらつくのを直しました",
+            "動きのなめらかさを安定させました"
+          ],
+          "title" : "メニューと明るさの手直し",
+          "version" : "0.1.1"
+        },
         {
           "date" : "2026-12-29",
           "items" : [
