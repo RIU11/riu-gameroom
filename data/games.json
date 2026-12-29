@@ -151,11 +151,11 @@
       "latest" : {
         "date" : "2026-12-30",
         "exe" : "SPEEDShooter.exe",
-        "file" : "https://github.com/RIU11/riu-gameroom/releases/download/speedshooter-0.4.0/speedshooter-0.4.0.zip",
+        "file" : "https://github.com/RIU11/riu-gameroom/releases/download/speedshooter-0.4.2/speedshooter-0.4.2.zip",
         "folder" : "SPEEDShooter",
-        "sha256" : "5a20243a16918f1f467da47fd46934f47b768553d096ffce43dd6ba9bc00e9fa",
-        "size" : 131073773,
-        "version" : "0.4.0"
+        "sha256" : "a65d8b539977eeb32a5afa32e3e3f8af09cc6e0c509fad299b7463e0d323ecf7",
+        "size" : 131076985,
+        "version" : "0.4.2"
       },
       "lead" : "4つのステージで、4対4で撃ち合うシューティングゲーム。武器を1つ選び、パーツで自分の形に仕上げて戦います。1人でAIと、または友だちと集まって遊べます。",
       "needs" : [
@@ -251,6 +251,17 @@
       "stage" : "制作中・遊べます",
       "title" : "SPEEDShooter",
       "updates" : [
+        {
+          "date" : "2026-12-30",
+          "items" : [
+            "種類が「自動」のとき、画面がぶるぶるふるえるのを直しました。つないだコントローラーの種類も正しく出ます",
+            "設定は「保存する」を押すまで変わりません。まだ保存していない所は黄色で出ます",
+            "保存せずに戻ろうとすると、「保存する」か「元に戻す」かをたずねます",
+            "コントローラーの「配置の型」をなくしました。ボタンは今までどおり1つずつ変えられます"
+          ],
+          "title" : "コントローラーの見分け方を直し、設定を「保存する」で決めるようにしました",
+          "version" : "0.4.2"
+        },
         {
           "date" : "2026-12-30",
           "items" : [
@@ -565,8 +576,8 @@
   "launcher" : {
     "file" : "download/RIUGames.exe",
     "setup" : "download/RIU-Game-Launcher-Setup.zip",
-    "sha256" : "b8773037f54c821dc2233f3629a6e3513f246436fce45c29ac236f7c1c4301b9",
-    "size" : 1125376,
-    "version" : "1.5.0"
+    "sha256" : "de2a16470c96e30970d58c1177a86c65cdeb7089a21309bdba14420a0e1377f4",
+    "size" : 1130496,
+    "version" : "1.6.0"
   }
 }
