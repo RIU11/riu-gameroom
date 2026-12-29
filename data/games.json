@@ -131,11 +131,11 @@
       "latest" : {
         "date" : "2026-12-29",
         "exe" : "SPEEDShooter.exe",
-        "file" : "https://github.com/RIU11/riu-gameroom/releases/download/speedshooter-0.2.0/speedshooter-0.2.0.zip",
+        "file" : "https://github.com/RIU11/riu-gameroom/releases/download/speedshooter-0.2.1/speedshooter-0.2.1.zip",
         "folder" : "SPEEDShooter",
-        "sha256" : "0fcee72251ed4710db3bab9a420ecbc8a294cf481fe00fb76f16337201bf1de7",
-        "size" : 123562359,
-        "version" : "0.2.0"
+        "sha256" : "f2876e7ad178e73eca5336f82e3f8102659c8fbccfd8b193c05a32eca8642cee",
+        "size" : 123525605,
+        "version" : "0.2.1"
       },
       "lead" : "4つのステージで、4対4で撃ち合うシューティングゲーム。武器を1つ選び、パーツで自分の形に仕上げて戦います。1人でAIと、または友だちと集まって遊べます。",
       "needs" : [
@@ -239,6 +239,15 @@
       "stage" : "制作中・遊べます",
       "title" : "SPEEDShooter",
       "updates" : [
+        {
+          "date" : "2026-12-29",
+          "items" : [
+            "3つの武器のリロードの音を、マガジンを外して入れる元の音にもどしました",
+            "0.2.0 の人とも、同じ部屋で遊べます"
+          ],
+          "title" : "リロードの音を直しました",
+          "version" : "0.2.1"
+        },
         {
           "date" : "2026-12-29",
           "items" : [
